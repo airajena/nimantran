@@ -1,0 +1,11 @@
+SMTP_HOST: localhost
+SITE_URL: https://shop.test
+TEAM_EMAIL: team@nimantran.test
+MAIL_FROM: orders@nimantran.test
+SECRET_KEY: a-secret-key-that-is-only-for-tests
+PHOTO_FOLDER: ./build/test-photos
+ALLOW_SAMPLE_ORDERS: true
+RAZORPAY_KEY_ID: rzp_test_fake
+RAZORPAY_KEY_SECRET: key-secret-for-tests
+RAZORPAY_WEBHOOK_SECRET: webhook-secret-for-tests
+springdoc.api-docs.enabled: true

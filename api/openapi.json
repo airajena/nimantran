@@ -1,0 +1,2066 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "OpenAPI definition",
+    "version" : "v0"
+  },
+  "paths" : {
+    "/api/shortlists/view/{token}/choice" : {
+      "put" : {
+        "tags" : [ "shortlist-controller" ],
+        "operationId" : "choose",
+        "parameters" : [ {
+          "name" : "token",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "__Host-browser",
+          "in" : "cookie",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewChoice"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FamilyView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/my-order/open-changes" : {
+      "put" : {
+        "tags" : [ "customer-draft-controller" ],
+        "operationId" : "keep",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OpenChanges"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/my-order/brief" : {
+      "get" : {
+        "tags" : [ "brief-controller" ],
+        "operationId" : "read",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BriefView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "brief-controller" ],
+        "operationId" : "save",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveBrief"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BriefView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/session" : {
+      "post" : {
+        "tags" : [ "access-controller" ],
+        "operationId" : "signIn",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SignIn"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/payment-reviews/{id}/resolution" : {
+      "post" : {
+        "tags" : [ "studio-payment-controller" ],
+        "operationId" : "resolve",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Resolution"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/studio/orders/{reference}/start" : {
+      "post" : {
+        "tags" : [ "studio-draft-controller" ],
+        "operationId" : "start",
+        "parameters" : [ {
+          "name" : "reference",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/studio/orders/{reference}/refunds" : {
+      "post" : {
+        "tags" : [ "studio-payment-controller" ],
+        "operationId" : "refund",
+        "parameters" : [ {
+          "name" : "reference",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "Idempotency-Key",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewRefund"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RefundView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/orders/{reference}/drafts" : {
+      "post" : {
+        "tags" : [ "studio-draft-controller" ],
+        "operationId" : "sendDraft",
+        "parameters" : [ {
+          "name" : "reference",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewDraft"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/studio/orders/{reference}/delivery" : {
+      "post" : {
+        "tags" : [ "studio-draft-controller" ],
+        "operationId" : "deliver",
+        "parameters" : [ {
+          "name" : "reference",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Finished"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/studio/orders/{reference}/cancellation" : {
+      "post" : {
+        "tags" : [ "studio-cancellation-controller" ],
+        "operationId" : "cancel",
+        "parameters" : [ {
+          "name" : "reference",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Cancellation"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/studio/enquiries/{id}/answered" : {
+      "post" : {
+        "tags" : [ "enquiry-controller" ],
+        "operationId" : "answered",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/shortlists" : {
+      "post" : {
+        "tags" : [ "shortlist-controller" ],
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewShortlist"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OwnerView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders" : {
+      "post" : {
+        "tags" : [ "order-controller" ],
+        "operationId" : "place",
+        "parameters" : [ {
+          "name" : "Idempotency-Key",
+          "in" : "header",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewOrder"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlacedOrder"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/my-order/payment" : {
+      "post" : {
+        "tags" : [ "payment-controller" ],
+        "operationId" : "start_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Checkout"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/my-order/payment/confirmation" : {
+      "post" : {
+        "tags" : [ "payment-controller" ],
+        "operationId" : "confirm",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaidInBrowser"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/my-order/drafts/{number}/change-round" : {
+      "post" : {
+        "tags" : [ "customer-draft-controller" ],
+        "operationId" : "ask",
+        "parameters" : [ {
+          "name" : "number",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AskedChanges"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/my-order/drafts/{number}/approval" : {
+      "post" : {
+        "tags" : [ "customer-draft-controller" ],
+        "operationId" : "approve",
+        "parameters" : [ {
+          "name" : "number",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Approval"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/my-order/brief/submission" : {
+      "post" : {
+        "tags" : [ "brief-controller" ],
+        "operationId" : "submit",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubmitBrief"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BriefView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/my-order/brief/photos" : {
+      "post" : {
+        "tags" : [ "brief-controller" ],
+        "operationId" : "addPhoto",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Photo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/enquiries" : {
+      "post" : {
+        "tags" : [ "enquiry-controller" ],
+        "operationId" : "send",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewEnquiry"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        }
+      }
+    },
+    "/api/access/sessions" : {
+      "post" : {
+        "tags" : [ "access-controller" ],
+        "operationId" : "useLink",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LinkToken"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/access/links" : {
+      "post" : {
+        "tags" : [ "access-controller" ],
+        "operationId" : "askForLink",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AskByEmail"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        }
+      }
+    },
+    "/api/access/links/renewal" : {
+      "post" : {
+        "tags" : [ "access-controller" ],
+        "operationId" : "renewLink",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LinkToken"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        }
+      }
+    },
+    "/api/studio/payment-reviews" : {
+      "get" : {
+        "tags" : [ "studio-payment-controller" ],
+        "operationId" : "reviews",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Review"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/orders" : {
+      "get" : {
+        "tags" : [ "overview-controller" ],
+        "operationId" : "queue",
+        "parameters" : [ {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "AWAITING_PAYMENT", "PAID", "BRIEF_RECEIVED", "IN_DESIGN", "DRAFT_READY", "CHANGES_REQUESTED", "APPROVED", "DELIVERED", "EXPIRED", "CANCELLED" ]
+          }
+        }, {
+          "name" : "after",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QueueView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/orders/{reference}" : {
+      "get" : {
+        "tags" : [ "overview-controller" ],
+        "operationId" : "one",
+        "parameters" : [ {
+          "name" : "reference",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudioOrderView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/orders/{reference}/photos/{id}" : {
+      "get" : {
+        "tags" : [ "studio-photo-controller" ],
+        "operationId" : "photo",
+        "parameters" : [ {
+          "name" : "reference",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/studio/enquiries" : {
+      "get" : {
+        "tags" : [ "enquiry-controller" ],
+        "operationId" : "open",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EnquiryView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shortlists/view/{token}" : {
+      "get" : {
+        "tags" : [ "shortlist-controller" ],
+        "operationId" : "view",
+        "parameters" : [ {
+          "name" : "token",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "__Host-browser",
+          "in" : "cookie",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FamilyView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shortlists/mine" : {
+      "get" : {
+        "tags" : [ "shortlist-controller" ],
+        "operationId" : "mine",
+        "parameters" : [ {
+          "name" : "__Host-shortlist",
+          "in" : "cookie",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OwnerView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "shortlist-controller" ],
+        "operationId" : "delete",
+        "parameters" : [ {
+          "name" : "__Host-shortlist",
+          "in" : "cookie",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/session" : {
+      "get" : {
+        "tags" : [ "access-controller" ],
+        "operationId" : "session",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "access-controller" ],
+        "operationId" : "signOut",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/my-order" : {
+      "get" : {
+        "tags" : [ "overview-controller" ],
+        "operationId" : "mine_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerOrderView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/my-order/brief/photos/{id}" : {
+      "get" : {
+        "tags" : [ "brief-controller" ],
+        "operationId" : "photo_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "brief-controller" ],
+        "operationId" : "removePhoto",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/catalog" : {
+      "get" : {
+        "tags" : [ "catalogue-controller" ],
+        "operationId" : "all",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueView"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "NewChoice" : {
+        "type" : "object",
+        "properties" : {
+          "design" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0,
+            "pattern" : "|[\\p{L}\\p{M}\\u200c\\u200d '’&-]+(\\.(?= |$)[\\p{L}\\p{M}\\u200c\\u200d '’&-]*)*"
+          }
+        },
+        "required" : [ "design", "name" ]
+      },
+      "FamilyView" : {
+        "type" : "object",
+        "properties" : {
+          "names" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "designs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "myChoice" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "Change" : {
+        "type" : "object",
+        "properties" : {
+          "area" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "wish" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "area", "wish" ]
+      },
+      "OpenChanges" : {
+        "type" : "object",
+        "properties" : {
+          "changes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Change"
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "changes" ]
+      },
+      "BriefContent" : {
+        "type" : "object",
+        "properties" : {
+          "one" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "two" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "first" : {
+            "type" : "string",
+            "enum" : [ "one", "two" ]
+          },
+          "familyOne" : {
+            "type" : "string",
+            "maxLength" : 600,
+            "minLength" : 0
+          },
+          "familyTwo" : {
+            "type" : "string",
+            "maxLength" : 600,
+            "minLength" : 0
+          },
+          "familyOrder" : {
+            "type" : "string",
+            "enum" : [ "one", "two" ]
+          },
+          "functions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WeddingFunction"
+            },
+            "maxItems" : 15,
+            "minItems" : 0
+          },
+          "languages" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 40,
+              "minLength" : 0
+            },
+            "maxItems" : 3,
+            "minItems" : 0
+          },
+          "music" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "wishes" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "familyOne", "familyOrder", "familyTwo", "first", "functions", "languages", "music", "one", "two", "wishes" ]
+      },
+      "SaveBrief" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "content" : {
+            "$ref" : "#/components/schemas/BriefContent"
+          }
+        },
+        "required" : [ "content" ]
+      },
+      "WeddingFunction" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "date" : {
+            "type" : "string",
+            "pattern" : "|\\d{4}-\\d{2}-\\d{2}"
+          },
+          "time" : {
+            "type" : "string",
+            "pattern" : "|\\d{2}:\\d{2}"
+          },
+          "venue" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "address" : {
+            "type" : "string",
+            "maxLength" : 400,
+            "minLength" : 0
+          },
+          "guestGroups" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "pattern" : "[^\\s].{0,39}"
+            },
+            "maxItems" : 8,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "address", "date", "guestGroups", "id", "name", "time", "venue" ]
+      },
+      "BriefView" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "content" : {
+            "$ref" : "#/components/schemas/BriefContent"
+          },
+          "savedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "photos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Photo"
+            }
+          }
+        }
+      },
+      "Photo" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "bytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "width" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "height" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "SignIn" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "code" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "\\d{6}"
+          }
+        },
+        "required" : [ "code", "email", "password" ]
+      },
+      "SessionView" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "NOBODY", "CUSTOMER", "STAFF" ]
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "OWNER", "DESIGNER" ]
+          }
+        }
+      },
+      "Resolution" : {
+        "type" : "object",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "note" ]
+      },
+      "NewRefund" : {
+        "type" : "object",
+        "properties" : {
+          "amountPaise" : {
+            "type" : "integer",
+            "format" : "int64",
+            "exclusiveMinimum" : 0
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "code" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "\\d{6}"
+          }
+        },
+        "required" : [ "code", "reason" ]
+      },
+      "RefundView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "amountPaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ASKED", "PENDING", "PROCESSED", "FAILED" ]
+          },
+          "askedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "NewDraft" : {
+        "type" : "object",
+        "properties" : {
+          "link" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "https://[^\\s\"'<>]{4,1000}"
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "link", "note" ]
+      },
+      "FinalLink" : {
+        "type" : "object",
+        "properties" : {
+          "label" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "url" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "https://[^\\s\"'<>]{4,1000}"
+          }
+        },
+        "required" : [ "label", "url" ]
+      },
+      "Finished" : {
+        "type" : "object",
+        "properties" : {
+          "links" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FinalLink"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "links" ]
+      },
+      "Cancellation" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "reason" ]
+      },
+      "NewShortlist" : {
+        "type" : "object",
+        "properties" : {
+          "names" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 80,
+              "minLength" : 0,
+              "pattern" : "[\\p{L}\\p{M}\\u200c\\u200d '’&-]+(\\.(?= |$)[\\p{L}\\p{M}\\u200c\\u200d '’&-]*)*"
+            },
+            "maxItems" : 2,
+            "minItems" : 2
+          },
+          "designs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 60,
+              "minLength" : 0
+            },
+            "maxItems" : 4,
+            "minItems" : 1
+          }
+        },
+        "required" : [ "designs", "names" ]
+      },
+      "Choice" : {
+        "type" : "object",
+        "properties" : {
+          "design" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "OwnerView" : {
+        "type" : "object",
+        "properties" : {
+          "names" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "designs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "choices" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Choice"
+            }
+          },
+          "viewToken" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "NewOrder" : {
+        "type" : "object",
+        "properties" : {
+          "productSlug" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "designSlug" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "colour" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 2
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "whatsapp" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "\\+?[\\d\\s-]{10,17}"
+          },
+          "eventDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "noticeVersion" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "designSlug", "email", "eventDate", "name", "noticeVersion", "productSlug", "whatsapp" ]
+      },
+      "PlacedOrder" : {
+        "type" : "object",
+        "properties" : {
+          "reference" : {
+            "type" : "string"
+          },
+          "pricePaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currency" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Checkout" : {
+        "type" : "object",
+        "properties" : {
+          "keyId" : {
+            "type" : "string"
+          },
+          "gatewayOrderId" : {
+            "type" : "string"
+          },
+          "amountPaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "simulated" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PaidInBrowser" : {
+        "type" : "object",
+        "properties" : {
+          "razorpayPaymentId" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "razorpaySignature" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "razorpayPaymentId", "razorpaySignature" ]
+      },
+      "PaymentState" : {
+        "type" : "object",
+        "properties" : {
+          "paid" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "AskedChanges" : {
+        "type" : "object",
+        "properties" : {
+          "changes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Change"
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "changes" ]
+      },
+      "Approval" : {
+        "type" : "object",
+        "properties" : {
+          "namesChecked" : {
+            "type" : "boolean"
+          },
+          "datesChecked" : {
+            "type" : "boolean"
+          },
+          "venuesChecked" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SubmitBrief" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "NewEnquiry" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "CONTACT", "CUSTOM" ]
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "whatsapp" : {
+            "type" : "string",
+            "pattern" : "|\\+?[\\d\\s-]{10,17}"
+          },
+          "eventDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "message" : {
+            "type" : "string",
+            "maxLength" : 3000,
+            "minLength" : 0
+          },
+          "website" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "kind", "message", "name" ]
+      },
+      "LinkToken" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "token" ]
+      },
+      "AskByEmail" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "email" ]
+      },
+      "Review" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "problem" : {
+            "type" : "string"
+          },
+          "razorpayPaymentId" : {
+            "type" : "string"
+          },
+          "razorpayOrderId" : {
+            "type" : "string"
+          },
+          "amountPaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "noticedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "QueueItem" : {
+        "type" : "object",
+        "properties" : {
+          "reference" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "AWAITING_PAYMENT", "PAID", "BRIEF_RECEIVED", "IN_DESIGN", "DRAFT_READY", "CHANGES_REQUESTED", "APPROVED", "DELIVERED", "EXPIRED", "CANCELLED" ]
+          },
+          "productName" : {
+            "type" : "string"
+          },
+          "designName" : {
+            "type" : "string"
+          },
+          "colour" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "eventDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "draftDue" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "placedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "roundsLeft" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "QueueView" : {
+        "type" : "object",
+        "properties" : {
+          "orders" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QueueItem"
+            }
+          },
+          "next" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ChangeRound" : {
+        "type" : "object",
+        "properties" : {
+          "draft" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sentAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "changes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Change"
+            }
+          }
+        }
+      },
+      "DeliveryView" : {
+        "type" : "object",
+        "properties" : {
+          "drafts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Draft"
+            }
+          },
+          "rounds" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChangeRound"
+            }
+          },
+          "openChanges" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Change"
+            }
+          },
+          "finalLinks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FinalLink"
+            }
+          }
+        }
+      },
+      "Draft" : {
+        "type" : "object",
+        "properties" : {
+          "number" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "link" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "sentAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "OrderView" : {
+        "type" : "object",
+        "properties" : {
+          "reference" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "AWAITING_PAYMENT", "PAID", "BRIEF_RECEIVED", "IN_DESIGN", "DRAFT_READY", "CHANGES_REQUESTED", "APPROVED", "DELIVERED", "EXPIRED", "CANCELLED" ]
+          },
+          "productSlug" : {
+            "type" : "string"
+          },
+          "productName" : {
+            "type" : "string"
+          },
+          "designSlug" : {
+            "type" : "string"
+          },
+          "designName" : {
+            "type" : "string"
+          },
+          "colour" : {
+            "type" : "string"
+          },
+          "pricePaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "draftWorkingDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "changeRounds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "roundsLeft" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "whatsapp" : {
+            "type" : "string"
+          },
+          "eventDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "placedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "draftDue" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PaymentView" : {
+        "type" : "object",
+        "properties" : {
+          "razorpayPaymentId" : {
+            "type" : "string"
+          },
+          "amountPaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "method" : {
+            "type" : "string"
+          },
+          "capturedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "StudioOrderView" : {
+        "type" : "object",
+        "properties" : {
+          "order" : {
+            "$ref" : "#/components/schemas/OrderView"
+          },
+          "payment" : {
+            "$ref" : "#/components/schemas/PaymentView"
+          },
+          "refunds" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RefundView"
+            }
+          },
+          "brief" : {
+            "$ref" : "#/components/schemas/BriefView"
+          },
+          "delivery" : {
+            "$ref" : "#/components/schemas/DeliveryView"
+          }
+        }
+      },
+      "EnquiryView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "CONTACT", "CUSTOM" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "whatsapp" : {
+            "type" : "string"
+          },
+          "eventDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "receivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CustomerOrderView" : {
+        "type" : "object",
+        "properties" : {
+          "order" : {
+            "$ref" : "#/components/schemas/OrderView"
+          },
+          "payment" : {
+            "$ref" : "#/components/schemas/PaymentView"
+          },
+          "refunds" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CustomerRefund"
+            }
+          },
+          "delivery" : {
+            "$ref" : "#/components/schemas/DeliveryView"
+          }
+        }
+      },
+      "CustomerRefund" : {
+        "type" : "object",
+        "properties" : {
+          "amountPaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ASKED", "PENDING", "PROCESSED", "FAILED" ]
+          },
+          "askedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CatalogueView" : {
+        "type" : "object",
+        "properties" : {
+          "products" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProductView"
+            }
+          },
+          "designs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Design"
+            }
+          }
+        }
+      },
+      "Design" : {
+        "type" : "object",
+        "properties" : {
+          "slug" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "sample" : {
+            "type" : "boolean"
+          },
+          "colours" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ProductView" : {
+        "type" : "object",
+        "properties" : {
+          "slug" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "pricePaise" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "draftWorkingDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "changeRounds" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      }
+    }
+  }
+}
