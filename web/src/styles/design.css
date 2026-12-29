@@ -5,6 +5,7 @@
  *   2. Tokens       colours, font roles, text sizes, spacing, corners, motion
  *   3. Base         plain elements
  *   4. Styles       headings, buttons, fields, the zari rule, the selected mark
+ *   5. Invitations  the invitations themselves, and the colours of each design
  *
  * Change a value in section 2 and the whole site follows. No other file may contain a colour,
  * a font name or a text size: `pnpm check:design` fails the build if one does.
@@ -179,6 +180,57 @@
   .table th { padding: 0.6rem 0.75rem; font-weight: 500; color: var(--color-ink-soft); border-bottom: 1px solid var(--color-field); white-space: nowrap; }
   .table td { padding: 0.8rem 0.75rem; border-bottom: 1px solid var(--color-line); vertical-align: middle; }
 }
+
+/* ------------------------------------------------------- 5. The invitations
+ * What guests receive. Sizes are a share of the invitation's own width (cqi), so the same invitation is right
+ * on a phone, in the demo and as a small preview. Each design has its own five colours, taken from its artwork.
+ */
+@layer components {
+  .inv { container-type: inline-size; background: var(--inv-paper); color: var(--inv-ink); font-family: var(--font-invitation); font-weight: 500; }
+  .inv-tint { background: var(--inv-tint); }
+  .inv-deep { background: var(--inv-deep); color: var(--color-gold-pale); }
+  .inv-title { font-family: var(--font-invitation); font-weight: 500; font-size: 11cqi; line-height: 1.06; letter-spacing: -0.01em; }
+  .inv-title em, .inv-accent { color: var(--inv-accent); }
+  .inv-deep :is(.inv-title em, .inv-accent) { color: var(--color-gold-pale); }
+  .inv-big { font-size: 27cqi; line-height: 0.9; letter-spacing: -0.03em; }
+  .inv-head { font-family: var(--font-invitation); font-weight: 500; font-size: 7.2cqi; line-height: 1.15; }
+  .inv-text { font-size: 5cqi; line-height: 1.42; }
+  .inv-small { font-family: var(--font-sans); font-weight: 500; font-size: 3.5cqi; line-height: 1.5; }
+  .inv-rule { width: 14cqi; height: 1px; margin-inline: auto; background: currentColor; opacity: 0.5; }
+  .inv-line { border-color: color-mix(in srgb, currentColor 28%, transparent); }
+  .inv-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 11.5cqi; padding: 1cqi 7cqi; border: 1px solid currentColor; border-radius: var(--radius-edge); font-family: var(--font-sans); font-weight: 500; font-size: 3.5cqi; }
+  .inv-btn-full { background: var(--inv-deep); color: var(--color-ivory); border-color: var(--inv-deep); }
+  .inv-deep .inv-btn-full { background: var(--color-ivory); color: var(--inv-deep); }
+  .inv-arch { border-radius: 50% 50% 0 0 / 36% 36% 0 0; }
+  .inv-field { width: 100%; min-height: 11.5cqi; padding: 1cqi 3.5cqi; border: 1px solid currentColor; border-radius: var(--radius-edge); background: var(--color-white); color: var(--inv-ink); font-family: var(--font-sans); font-size: max(16px, 3.6cqi); }
+  .inv-dot { width: 9cqi; height: 9cqi; border-radius: 50%; border: 1px solid var(--color-white); outline: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+}
+/* Colours of the clothes families are asked to wear, used only as swatches. */
+:root { --wear-turmeric: #e7a92c; --wear-cream: #f4e7c8; --wear-leaf: #55702f; --wear-pista: #b9c98f; --wear-rani: #b3235d; --wear-orange: #dd6b1f; --wear-red: #9c1f2b; --wear-gold: #b98f4e; --wear-navy: #232c55; --wear-silver: #b9bcc4; }
+[data-design="gulshan"] { --inv-paper: #fbf3df; --inv-ink: #5a1520; --inv-accent: #8a4b16; --inv-deep: #5a1520; --inv-tint: #f3e2bc; }
+[data-design="gulshan"][data-colour="rose"] { --inv-paper: #fdf3f0; --inv-ink: #5a1520; --inv-accent: #8a4b16; --inv-deep: #6e2436; --inv-tint: #f6dcd8; }
+[data-design="gulshan"][data-colour="mint"] { --inv-paper: #f4f8ef; --inv-ink: #3a3a1c; --inv-accent: #7a4a16; --inv-deep: #2f4f3c; --inv-tint: #dbead9; }
+[data-design="gulshan"][data-colour="sky"] { --inv-paper: #f2f7f8; --inv-ink: #4a1c24; --inv-accent: #7a4a16; --inv-deep: #2c4a58; --inv-tint: #d5e6ea; }
+[data-design="bagicha"] { --inv-paper: #fbf6ea; --inv-ink: #5a1520; --inv-accent: #8a5a1e; --inv-deep: #1f4b3e; --inv-tint: #f3e3da; }
+[data-design="jharokha"] { --inv-paper: #fdf5e2; --inv-ink: #5a1520; --inv-accent: #8a5210; --inv-deep: #7a2a1c; --inv-tint: #fae3b0; }
+[data-design="bundi"] { --inv-paper: #f6f4e6; --inv-ink: #4a1018; --inv-accent: #7a2a1c; --inv-deep: #3a5439; --inv-tint: #e0e8d2; }
+[data-design="rani"] { --inv-paper: #fbefe6; --inv-ink: #6e1436; --inv-accent: #8a5512; --inv-deep: #7e1840; --inv-tint: #f4dcd6; }
+[data-design="rani"][data-colour="emerald"] { --inv-paper: #f6f4e8; --inv-ink: #123f2f; --inv-accent: #7f5612; --inv-deep: #14503a; --inv-tint: #dde9dd; }
+[data-design="rani"][data-colour="indigo"] { --inv-paper: #f6f2ea; --inv-ink: #23265c; --inv-accent: #7f5612; --inv-deep: #2b2f73; --inv-tint: #e0e0ef; }
+[data-design="rani"][data-colour="rust"] { --inv-paper: #fcf2e6; --inv-ink: #5e2510; --inv-accent: #8a5512; --inv-deep: #7c3214; --inv-tint: #f6e0cf; }
+[data-design="kesar"] { --inv-paper: #fbf4e8; --inv-ink: #2e4a4c; --inv-accent: #8a4e12; --inv-deep: #3b595c; --inv-tint: #dee7e4; }
+[data-design="kesar"][data-colour="mauve"] { --inv-paper: #fbf4ee; --inv-ink: #46364b; --inv-accent: #8a4e12; --inv-deep: #574460; --inv-tint: #e9e0ea; }
+[data-design="kesar"][data-colour="sage"] { --inv-paper: #f8f6e9; --inv-ink: #374834; --inv-accent: #844c12; --inv-deep: #45583f; --inv-tint: #e1e8db; }
+[data-design="baraat"] { --inv-paper: #fbf3e2; --inv-ink: #4a1018; --inv-accent: #7a2a1c; --inv-deep: #8c2a22; --inv-tint: #f5e0c0; }
+[data-design="raat"] { --inv-paper: #f5f0e4; --inv-ink: #1f2646; --inv-accent: #7a5b2e; --inv-deep: #1b2142; --inv-tint: #e3e2ea; }
+[data-design="raat"][data-colour="forest"] { --inv-paper: #f5f2e4; --inv-ink: #17351f; --inv-accent: #755819; --inv-deep: #12301f; --inv-tint: #dee6dc; }
+[data-design="raat"][data-colour="wine"] { --inv-paper: #f8f0e8; --inv-ink: #43161f; --inv-accent: #7e5829; --inv-deep: #38111b; --inv-tint: #eedfe0; }
+[data-design="kashida"] { --inv-paper: #fbf2e0; --inv-ink: #4a0e1a; --inv-accent: #80500f; --inv-deep: #4a0e1a; --inv-tint: #f1dfc6; }
+[data-design="kashida"][data-colour="emerald"] { --inv-paper: #f7f3e4; --inv-ink: #0f3a28; --inv-accent: #7a5010; --inv-deep: #0e3020; --inv-tint: #d8e8de; }
+[data-design="kashida"][data-colour="aubergine"] { --inv-paper: #faf0ea; --inv-ink: #3f1433; --inv-accent: #80500f; --inv-deep: #35102b; --inv-tint: #ecdcea; }
+[data-design="phulkari"] { --inv-paper: #fdf4e3; --inv-ink: #7a1526; --inv-accent: #8f4c0c; --inv-deep: #7a1526; --inv-tint: #f8ddb0; }
+[data-design="kantha"] { --inv-paper: #fdf7ec; --inv-ink: #8e1f2a; --inv-accent: #2f5c62; --inv-deep: #7d1b26; --inv-tint: #e3ecea; }
+[data-design="dakhan"] { --inv-paper: #fbf7e8; --inv-ink: #4c5a1c; --inv-accent: #9a2a38; --inv-deep: #46541a; --inv-tint: #e9ebd0; }
 
 @keyframes corner { from { transform: scale(0); transform-origin: 0 0; } to { transform: scale(1); transform-origin: 0 0; } }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }

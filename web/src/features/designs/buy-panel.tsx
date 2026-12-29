@@ -1,15 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Design, Product } from "@/lib/api/types";
-import { checkDelivery, isoDay, longDate, shortDate } from "@/lib/dates";
+import { checkDelivery, longDate, shortDate } from "@/lib/dates";
 import { price } from "@/lib/money";
+import { useToday } from "@/lib/today";
 import { PickButton } from "../shortlist/pick-button";
-
-const never = () => () => {};
-/** Today's date in India, known only in the browser so a cached page never shows an old one. */
-export const useToday = () => useSyncExternalStore(never, () => isoDay(new Date()), () => "");
 
 export function DeliveryNote({ product, eventDate }: { product: Product; eventDate: string }) {
   const today = useToday();
@@ -24,7 +21,7 @@ export function DeliveryNote({ product, eventDate }: { product: Product; eventDa
   return <p role="status" className={result === "past" || result === "late" ? "problem" : "mt-2 text-small font-medium text-success"}>{text}{result === "late" && <> <Link href="/contact" className="link">Contact us</Link></>}</p>;
 }
 
-export function BuyPanel({ design, product, products, onProduct }: { design: Design; product: Product; products: Product[]; onProduct: (slug: string) => void }) {
+export function BuyPanel({ design, colour, product, products, onProduct }: { design: Design; colour?: string; product: Product; products: Product[]; onProduct: (slug: string) => void }) {
   const router = useRouter();
   const today = useToday();
   const [date, setDate] = useState("");
@@ -39,7 +36,7 @@ export function BuyPanel({ design, product, products, onProduct }: { design: Des
   const blocked = check === "past" || check === "late";
   const order = () => {
     if (!date || blocked) { setAsked(true); field.current?.focus(); field.current?.scrollIntoView({ block: "center" }); return; }
-    router.push(`/checkout?design=${design.slug}&as=${product.slug}&date=${date}`);
+    router.push(`/checkout?design=${design.slug}&as=${product.slug}&date=${date}${colour ? `&colour=${colour}` : ""}`);
   };
   return (
     <div>

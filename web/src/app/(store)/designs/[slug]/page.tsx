@@ -10,6 +10,9 @@ import { products } from "@/content/products";
 import { site } from "@/content/site";
 import { DesignCard } from "@/features/designs/design-card";
 import { DesignView } from "@/features/designs/design-view";
+import { MatchingSet } from "@/features/designs/matching-set";
+import { Replies } from "@/features/designs/replies";
+import { WalkThrough } from "@/features/designs/walk-through";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
@@ -34,6 +37,9 @@ export default async function DesignPage({ params }: Props) {
       <StructuredData data={{ "@type": "Product", name: design.name, description: design.summary, image: `${site.url}${sceneFile(`phone-${design.slug}`)}`, offers: products.map((p) => ({ "@type": "Offer", name: p.name, price: p.pricePaise / 100, priceCurrency: "INR", availability: "https://schema.org/InStock", url: `${site.url}/designs/${design.slug}?as=${p.slug}` })) }} />
       <StructuredData data={{ "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Designs", item: `${site.url}/wedding/invitation-websites` }, { "@type": "ListItem", position: 2, name: design.name }] }} />
       <DesignView design={design} products={products} />
+      <WalkThrough design={design} />
+      <MatchingSet design={design} products={products} />
+      <Replies />
       <section className="border-t border-line bg-ivory-deep py-20"><div className="page grid gap-10 md:grid-cols-3">{facts.map((f) => <div key={f.title}><h2 className="h2">{f.title}</h2><p className="mt-3 text-ink-soft">{f.text}</p>{f.link && <p className="mt-3"><Link href={f.link.href} className="link">{f.link.label}</Link></p>}</div>)}</div></section>
       <section className="py-20"><div className="page grid items-center gap-10 md:grid-cols-[auto_1fr] md:gap-16">
         {/* eslint-disable-next-line @next/next/no-img-element -- an inline code needs no optimising */}

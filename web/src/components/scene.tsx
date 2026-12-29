@@ -55,10 +55,10 @@ const corners = (f: Face, W: number, H: number, grow: number) => {
 /** Hides text where a nearer card lies on top of it. */
 const cutOut = (f: Face, W: number, H: number): CSSProperties => { const c = corners(f, W, H, f.name === "phone" ? 1.08 : 1.01); return { clipPath: `polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${c.join(", ")}, ${c[0]}, 0% 0%)` }; };
 
-const FUNCTION: Record<string, string> = { first: "Haldi", second: "Mehndi", main: "The wedding of", haldi: "Haldi", mehndi: "Mehndi", sangeet: "Sangeet", sign: "Welcome to the wedding of" };
-const DATE: Record<string, string[]> = { first: ["10 February"], second: ["11 February"], haldi: ["10 February"], mehndi: ["11 February"], sangeet: ["11 February"] };
+const FUNCTION: Record<string, string> = { first: "Haldi", second: "Mehndi", main: "The wedding of", haldi: "Haldi", mehndi: "Mehndi", sangeet: "Sangeet", wedding: "The wedding of", reception: "Reception", sign: "Welcome to the wedding of" };
+const DATE: Record<string, string[]> = { first: ["10 February"], second: ["11 February"], haldi: ["10 February"], mehndi: ["11 February"], sangeet: ["11 February"], reception: ["13 February"] };
 /** Which design lies where, in the two pictures that show more than one. */
-const MIXED: Record<string, Record<string, string>> = { "hero-wide": { left: "kesar", right: "bagicha", phone: "gulshan" }, "hero-mobile": { left: "kesar", right: "bagicha", phone: "gulshan" } };
+const MIXED: Record<string, Record<string, string>> = { "hero-wide": { left: "kesar", right: "bagicha", phone: "gulshan" }, "hero-mobile": { left: "kesar", right: "bagicha", phone: "gulshan" }, table: { phone: "bundi" } };
 
 type SceneProps = { name: string; design: Design; alt: string; given?: [string, string]; date?: string; sizes: string; priority?: boolean; className?: string; children?: ReactNode };
 /** A studio picture with live names on every screen, card and sign in it. */
