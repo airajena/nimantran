@@ -38,7 +38,7 @@ export default function Home() {
       </section>
 
       <div className="zari" />
-      <ul className="page flex flex-col divide-y divide-line py-3 font-serif text-lead md:flex-row md:justify-between md:divide-y-0 md:py-7">
+      <ul className="page flex flex-col divide-y divide-line py-3 font-invitation text-lead font-medium md:flex-row md:gap-x-8 md:justify-between md:divide-y-0 md:py-7">
         <li className="py-3 md:py-0">Websites from {price(website.pricePaise)}, tax included</li>
         <li className="py-3 md:py-0">First draft in {website.draftWorkingDays} working days</li>
         <li className="py-3 md:py-0">{website.changeRounds} rounds of changes included</li>
