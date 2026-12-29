@@ -4,10 +4,12 @@ import Link from "next/link";
 import { QuestionsList } from "@/components/questions-list";
 import { Scene } from "@/components/scene";
 import { designBySlug, designs } from "@/content/designs";
+import { functionPages } from "@/content/functions";
 import { images } from "@/content/images";
 import { products } from "@/content/products";
 import { questions } from "@/content/questions";
 import { scripts, steps } from "@/content/steps";
+import { tools } from "@/content/tools";
 import { DesignCard } from "@/features/designs/design-card";
 import { NameFields } from "@/features/designs/name-fields";
 import { ShortlistPeek } from "@/features/home/shortlist-peek";
@@ -76,6 +78,11 @@ export default function Home() {
         </ul>
       </section>
 
+      <section aria-labelledby="functions" className="overflow-hidden pb-[var(--section)]">
+        <div className="page flex flex-wrap items-end justify-between gap-6"><h2 id="functions" className="h1 max-w-2xl">Five functions. <em>Five moods.</em></h2><p className="max-w-sm text-ink-soft">Each gets its own card, with its own words, in the design you chose.</p></div>
+        <ul className="mt-12 flex snap-x gap-4 overflow-x-auto px-[var(--gutter)] pb-4 lg:mx-auto lg:grid lg:max-w-[calc(var(--page)+2*var(--gutter))] lg:grid-cols-5 lg:gap-5">{functionPages.map((f, i) => <li key={f.slug} className={`w-[64vw] shrink-0 snap-center sm:w-[38vw] lg:w-auto ${i % 2 ? "lg:mt-14" : ""}`}><Link href={`/functions/${f.slug}`} className="group block"><Scene name={`function-${f.slug}`} design={designBySlug(f.face)!} alt={`A ${f.name.toLowerCase()} card`} sizes="(min-width: 64rem) 18vw, (min-width: 40rem) 38vw, 64vw" /><span className="mt-4 block font-serif text-h2 underline-offset-8 group-hover:underline group-hover:decoration-gold group-hover:decoration-1">{f.name}</span></Link></li>)}</ul>
+      </section>
+
       <section className="on-dark relative isolate overflow-hidden bg-wine-deep py-28 text-ivory lg:py-40">
         <Image src={images.band.file} alt="" fill sizes="100vw" className="-z-20 object-cover" /><div className="absolute inset-0 -z-10 bg-wine-deep/60" />
         <div className="page"><h2 className="h1 max-w-2xl">Written the way <em>your family</em> writes it</h2>
@@ -87,6 +94,9 @@ export default function Home() {
         <h2 className="h1 max-w-2xl">Five steps, and <em>a real person</em> in the middle</h2>
         <ol className="mt-14 grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-5">{steps.map((s, i) => <li key={s.title}><span className="block border-b border-gold pb-3 font-serif text-h1 text-gold" aria-hidden="true">{i + 1}</span><h3 className="mt-5 font-serif text-h2">{s.title}</h3><p className="mt-2 text-ink-soft">{s.text}</p></li>)}</ol>
       </div></section>
+
+      <section className="border-t border-line py-20 lg:py-28"><div className="page grid gap-10 lg:grid-cols-[1fr_1.7fr] lg:gap-12"><div><h2 className="h1">Free while <em>you decide</em></h2><p className="mt-5 max-w-xs text-ink-soft">No sign-up. What you type stays on your phone.</p></div>
+        <ul className="border-t border-gold">{tools.map((x) => <li key={x.href} className="border-b border-gold/50"><Link href={x.href} className="group grid gap-x-8 gap-y-1 py-6 sm:grid-cols-[1fr_1.3fr] sm:items-baseline"><span className="font-serif text-h2 underline-offset-8 group-hover:underline group-hover:decoration-gold group-hover:decoration-1">{x.name}</span><span className="text-ink-soft">{x.line}</span></Link></li>)}</ul></div></section>
 
       <section className="section border-t border-line bg-ivory-deep"><div className="page grid gap-12 lg:grid-cols-[1fr_1.7fr]">
         <div><h2 className="h1">Before you <em>order</em></h2><p className="mt-6"><Link href="/questions" className="link">All questions</Link></p></div>

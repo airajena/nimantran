@@ -53,7 +53,6 @@ export function StepInside() {
               </label>
             ))}
           </div>
-          <p className="hint">Separate guest links are [OWNER TO CONFIRM].</p>
         </fieldset>
       </div>
     </section>
