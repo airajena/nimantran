@@ -1,0 +1,16 @@
+# For a developer's own computer, together with compose.yaml. Every value here is public and worthless.
+DATABASE_URL: jdbc:postgresql://localhost:55432/nimantran
+DATABASE_USER: nimantran_app
+DATABASE_PASSWORD: local-app
+DATABASE_OWNER_USER: nimantran_owner
+DATABASE_OWNER_PASSWORD: local-owner
+SMTP_HOST: localhost
+SMTP_PORT: 1025
+SMTP_AUTH: false
+SITE_URL: http://localhost:3000
+TEAM_EMAIL: team@nimantran.test
+MAIL_FROM: orders@nimantran.test
+SECRET_KEY: only-for-a-developers-own-computer
+PHOTO_FOLDER: ./data/photos
+ALLOW_SAMPLE_ORDERS: true
+springdoc.api-docs.enabled: true

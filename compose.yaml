@@ -1,0 +1,41 @@
+# For a developer's own computer. Every password here is public and worthless.
+#   docker compose up -d                 database and a mailbox at http://localhost:8025
+#   docker compose --profile api up -d   the API as well, at http://localhost:8080
+name: nimantran
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: nimantran
+      POSTGRES_PASSWORD: local-admin
+      DATABASE_OWNER_PASSWORD: local-owner
+      DATABASE_PASSWORD: local-app
+    volumes:
+      - postgres:/var/lib/postgresql
+      - ./api/db/roles.sh:/docker-entrypoint-initdb.d/roles.sh:ro
+    ports: ["127.0.0.1:55432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nimantran_app -d nimantran -h localhost"]
+      interval: 3s
+      retries: 20
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+  api:
+    profiles: [api]
+    build: api
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DATABASE_URL: jdbc:postgresql://postgres:5432/nimantran
+      SMTP_HOST: mailpit
+      # Test keys only, from a .env file that Git ignores. Without them payments are simulated.
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+    volumes: ["photos:/photos"]
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+volumes:
+  postgres:
+  photos:

@@ -1,0 +1,72 @@
+spring:
+  application.name: nimantran
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD}
+  flyway:
+    user: ${DATABASE_OWNER_USER}
+    password: ${DATABASE_OWNER_PASSWORD}
+    placeholders.app_user: ${DATABASE_USER}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+    properties.hibernate.jdbc.time_zone: UTC
+  jackson.deserialization.fail-on-unknown-properties: true
+  session:
+    timeout: 30m
+    jdbc.initialize-schema: never
+  servlet.multipart:
+    max-file-size: 15MB
+    max-request-size: 16MB
+    file-size-threshold: 256KB
+  mail:
+    host: ${SMTP_HOST}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASSWORD:}
+    properties.mail.smtp:
+      auth: ${SMTP_AUTH:true}
+      starttls.enable: ${SMTP_AUTH:true}
+      starttls.required: ${SMTP_AUTH:true}
+      connectiontimeout: 5000
+      timeout: 10000
+      writetimeout: 10000
+  modulith:
+    events:
+      jdbc.schema-initialization.enabled: false
+      completion-mode: delete
+      # An event that was cut off by a crash counts as failed after this long, and is tried again.
+      staleness:
+        published: 5m
+        processing: 10m
+        resubmitted: 5m
+server:
+  port: 8080
+  shutdown: graceful
+  error.include-message: never
+  # Only our own proxy may say who the visitor is.
+  forward-headers-strategy: native
+  tomcat.remoteip.internal-proxies: ${TRUSTED_PROXIES:127\.0\.0\.1|0:0:0:0:0:0:0:1|::1}
+management:
+  endpoints.web.exposure.include: health
+  endpoint.health.show-details: never
+  # A mail server that is down must not take the shop down. Emails wait and are sent later.
+  health.mail.enabled: false
+springdoc.api-docs.enabled: false
+nimantran:
+  site-url: ${SITE_URL}
+  team-email: ${TEAM_EMAIL}
+  mail-from: ${MAIL_FROM}
+  secret-key: ${SECRET_KEY}
+  photo-folder: ${PHOTO_FOLDER}
+  allow-sample-orders: ${ALLOW_SAMPLE_ORDERS:false}
+  razorpay:
+    base-url: https://api.razorpay.com
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+logging.level:
+  # These repeat values from the database or from emails, which can be personal.
+  org.hibernate.orm.jdbc.error: "off"
+  org.springframework.modulith.events.support.CompletionRegisteringAdvisor: "off"
