@@ -9,7 +9,7 @@ A fine stationery house, for Indian weddings. The brief's section 6 sets the rul
 | To change | Edit |
 |---|---|
 | A colour | `--color-...` in section 2 |
-| The heading or body font | `--font-serif`, `--font-sans`, and the files in section 1 |
+| The heading or body font | `--font-serif` for headings, `--font-sans` for text, `--font-invitation` for names on invitations and opening paragraphs, and the files in section 1 |
 | Text sizes | `--text-...` (first number is the phone size, last is the desktop size) |
 | Buttons, fields, headings | `.btn`, `.input`, `.display`, `.h1`, `.h2` in section 4 |
 | Space between sections, page width | `--section`, `--page` |
@@ -22,8 +22,9 @@ The first hero test (white silk, a garland and an unlit diya) felt like a funera
 
 | | Reference (`aurelia.org.uk`) | Ours |
 |---|---|---|
-| Palette and fonts | Wine, gold, ivory. Cormorant Garamond, Plus Jakarta Sans | The same family, as the owner asked |
-| Headline | Capitals | Capitals in ink, with the last line in wine italic |
+| Palette | Wine, gold, ivory | The same family, as the owner asked |
+| Heading font | Cormorant Garamond | Playfair Display, chosen by the owner from twelve. Cormorant stays for opening paragraphs and the lettering on the invitations |
+| Headline | Capitals | Sentence case in ink, with the last line in wine italic |
 | Hero action | Two buttons | Two name fields. Every invitation in the picture changes as you type |
 | Artwork | Contemporary florals | Mughal, Rajput and Deccani painting, phulkari, kantha, Kashmir shawl |
 | Third colour | Pink, blue and green panels | Marigold only, and only for "selected" or "done" |
@@ -32,7 +33,7 @@ The first hero test (white silk, a garland and an unlit diya) felt like a funera
 | Corners | Pills and rounded cards | Square |
 | Proof | Star ratings and quotes | Live demos and clear terms. No reviews until real ones exist |
 
-**Still close to the reference, and worth watching:** the same two fonts, a capital headline on the left of a tilted phone, a dash beside the small label, and a wine button on ivory. The brief asks that a stranger could not confuse the two home pages. If the owner wants more distance, the cheapest step is a different `--font-serif`.
+**Still close to the reference, and worth watching:** the same body font, a headline on the left of a tilted phone, a dash beside the small label, and a wine button on ivory. The brief asks that a stranger could not confuse the two home pages.
 
 ### The zari rule
 Our signature. A sari border is usually one broad gold band with fine lines beside it. We draw that as three flat lines: 3 px, 1 px, 1 px, with 3 px gaps. It appears under the hero, above the footer and in the demo. At most two on screen at once. Ordinary dividers stay a single `line` hairline.
@@ -56,7 +57,7 @@ A marigold triangle in the top left corner, 24 px, **plus** a wine outline and a
 
 ## 2. Fonts at first load
 
-Cormorant Garamond regular and italic, and Plus Jakarta Sans (`latin`, and `latin-ext` for ₹). The wedding greeting uses small files that hold only its own letters. The full Indian fonts are downloaded only when someone's name or text needs them.
+Playfair Display regular and italic, Cormorant Garamond regular and italic, and Plus Jakarta Sans (`latin`, and `latin-ext` for ₹). The wedding greeting uses small files that hold only its own letters. The full Indian fonts are downloaded only when someone's name or text needs them.
 
 ## 3. Home
 

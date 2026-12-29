@@ -44,7 +44,7 @@ function Choosing({ picks }: { picks: string[] }) {
         <ul className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2">
           {picks.map((slug) => { const d = designBySlug(slug)!; return (
             <li key={slug}>
-              <Link href={`/designs/${slug}`} className="group block"><Scene name={`phone-${slug}`} design={d} alt={`${d.name}, on a phone`} sizes="(min-width: 64rem) 26rem, (min-width: 40rem) 45vw, 100vw" /><span className="mt-4 block font-serif text-h2 font-medium underline-offset-8 group-hover:underline group-hover:decoration-gold group-hover:decoration-1">{d.name}</span></Link>
+              <Link href={`/designs/${slug}`} className="group block"><Scene name={`phone-${slug}`} design={d} alt={`${d.name}, on a phone`} sizes="(min-width: 64rem) 26rem, (min-width: 40rem) 45vw, 100vw" /><span className="mt-4 block font-serif text-h2 underline-offset-8 group-hover:underline group-hover:decoration-gold group-hover:decoration-1">{d.name}</span></Link>
               <button type="button" className="link min-h-11 text-small font-medium" aria-label={`Remove ${d.name} from the family shortlist`} onClick={() => togglePick(slug)}>Remove</button>
             </li>); })}
         </ul>
@@ -86,7 +86,7 @@ function Shared({ list }: { list: Shortlist }) {
         {ordered.map((slug) => { const d = designBySlug(slug)!, votes = count(slug), named = votes.map((v) => v.name).filter(Boolean), leads = best > 0 && votes.length === best; return (
           <li key={slug}>
             <div className={leads ? "picked" : ""}><Scene name={`phone-${slug}`} design={d} given={list.names} alt={`${d.name}, on a phone`} sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 45vw, 100vw" /></div>
-            <p className="mt-4 flex items-baseline justify-between gap-3"><span className="font-serif text-h2 font-medium">{d.name}</span>{leads && <span className="text-small font-medium text-wine">Favourite</span>}</p>
+            <p className="mt-4 flex items-baseline justify-between gap-3"><span className="font-serif text-h2">{d.name}</span>{leads && <span className="text-small font-medium text-wine">Favourite</span>}</p>
             <p className="mt-1 text-small text-ink-soft">{votes.length === 0 ? "No one yet" : `${votes.length} ${votes.length === 1 ? "person likes" : "people like"} this${named.length ? `: ${named.join(", ")}` : ""}`}</p>
             <Link href={`/designs/${slug}`} className={leads ? "btn btn-primary mt-4 w-full" : "link inline-flex min-h-11 items-center text-small font-medium"}>{leads ? `Go to ${d.name}` : "See this design"}</Link>
           </li>); })}

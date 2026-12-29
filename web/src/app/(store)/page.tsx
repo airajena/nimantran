@@ -38,7 +38,7 @@ export default function Home() {
       </section>
 
       <div className="zari" />
-      <ul className="page flex flex-col divide-y divide-line py-3 font-serif text-lead font-medium md:flex-row md:justify-between md:divide-y-0 md:py-7">
+      <ul className="page flex flex-col divide-y divide-line py-3 font-serif text-lead md:flex-row md:justify-between md:divide-y-0 md:py-7">
         <li className="py-3 md:py-0">Websites from {price(website.pricePaise)}, tax included</li>
         <li className="py-3 md:py-0">First draft in {website.draftWorkingDays} working days</li>
         <li className="py-3 md:py-0">{website.changeRounds} rounds of changes included</li>
@@ -72,7 +72,7 @@ export default function Home() {
         <div className="page"><h2 className="h1 max-w-3xl">One design, from the first message to <em>the venue door</em></h2></div>
         <div role="region" aria-label="The whole set" tabIndex={0} className="mx-auto mt-12 max-w-[112rem] max-lg:overflow-x-auto"><Scene name="set" design={designBySlug("bagicha")!} alt={images.set.alt} sizes="(min-width: 64rem) 100vw, 56rem" className="max-lg:w-[56rem]" /></div>
         <ul className="page mt-10 grid sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-4">
-          {products.map((p) => <li key={p.slug} className="border-t border-gold"><Link href={`/wedding/${p.slug}`} className="group block h-full py-6"><h3 className="font-serif text-h2 font-medium underline-offset-8 group-hover:underline group-hover:decoration-gold group-hover:decoration-1">{p.name}</h3><p className="mt-2 text-ink-soft">{p.line}</p><p className="mt-3 font-medium">From {price(p.pricePaise)}</p></Link></li>)}
+          {products.map((p) => <li key={p.slug} className="border-t border-gold"><Link href={`/wedding/${p.slug}`} className="group block h-full py-6"><h3 className="font-serif text-h2 underline-offset-8 group-hover:underline group-hover:decoration-gold group-hover:decoration-1">{p.name}</h3><p className="mt-2 text-ink-soft">{p.line}</p><p className="mt-3 font-medium">From {price(p.pricePaise)}</p></Link></li>)}
         </ul>
       </section>
 
@@ -85,7 +85,7 @@ export default function Home() {
 
       <section className="section"><div className="page">
         <h2 className="h1 max-w-2xl">Five steps, and <em>a real person</em> in the middle</h2>
-        <ol className="mt-14 grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-5">{steps.map((s, i) => <li key={s.title}><span className="block border-b border-gold pb-3 font-serif text-h1 text-gold" aria-hidden="true">{i + 1}</span><h3 className="mt-5 font-serif text-h2 font-medium">{s.title}</h3><p className="mt-2 text-ink-soft">{s.text}</p></li>)}</ol>
+        <ol className="mt-14 grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-5">{steps.map((s, i) => <li key={s.title}><span className="block border-b border-gold pb-3 font-serif text-h1 text-gold" aria-hidden="true">{i + 1}</span><h3 className="mt-5 font-serif text-h2">{s.title}</h3><p className="mt-2 text-ink-soft">{s.text}</p></li>)}</ol>
       </div></section>
 
       <section className="section border-t border-line bg-ivory-deep"><div className="page grid gap-12 lg:grid-cols-[1fr_1.7fr]">

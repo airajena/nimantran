@@ -2,7 +2,7 @@
 export const TO_CONFIRM = "[OWNER TO CONFIRM]";
 
 export const site = {
-  name: "InvitesIn3D",
+  name: "Nimantran",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   description: "Digital wedding invitations built on Indian painting and textiles. A 3D website, a video, function cards and a welcome sign, made for you by a designer.",
   businessName: TO_CONFIRM,

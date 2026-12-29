@@ -54,9 +54,9 @@ function Form({ design, product, date }: { design: Design; product: Product; dat
   const summary = (
     <>
       <Scene name={`${product.scene}-${design.slug}`} design={design} date={eventDate && eventDate > today ? cardDate(eventDate) : undefined} alt={`${design.name} as a ${product.name.toLowerCase()}`} sizes="(min-width: 64rem) 30rem, 100vw" priority />
-      <div className="p-6"><p className="font-serif text-h2 font-medium">{design.name}</p><p className="text-ink-soft">{product.name}</p>
+      <div className="p-6"><p className="font-serif text-h2">{design.name}</p><p className="text-ink-soft">{product.name}</p>
         <dl className="mt-4 divide-y divide-line border-y border-line text-small">{rows.map(([a, b]) => <div key={a} className="flex justify-between gap-6 py-2.5"><dt className="text-ink-soft">{a}</dt><dd className="text-right">{b}</dd></div>)}</dl>
-        <p className="mt-4 flex items-baseline justify-between"><span className="font-medium">Total</span><span className="font-serif text-h2 font-medium">{amount}</span></p></div>
+        <p className="mt-4 flex items-baseline justify-between"><span className="font-medium">Total</span><span className="font-serif text-h2">{amount}</span></p></div>
     </>
   );
   return (

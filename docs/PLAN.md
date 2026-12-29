@@ -1,4 +1,4 @@
-# InvitesIn3D: build plan
+# Nimantran: build plan
 
 **Status, 29 December 2026:** at the owner's request the whole interface was built first, against a mock in the browser (`web/src/lib/api/`). The backend has not been started. See the [README](../README.md) for what runs today.
 
@@ -65,7 +65,7 @@ To check in phase 1: whether View Transitions in Next.js is still experimental (
 ## 5. Architecture
 
 ```text
-                    invitesin3d.com                      separate hostname [OWNER TO CONFIRM]
+                    [OWNER TO CONFIRM]                   separate hostname [OWNER TO CONFIRM]
                           |                                       |
                         Caddy ------------------------------------+
               /api/* |          | everything else                 |

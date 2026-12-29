@@ -36,7 +36,7 @@ export function FaceText({ design, shape, aspect, couple, top, bottom, className
   const used = (heading ? headSize * 1.45 + gap : 0) + lines.length * lineSize * 1.6 + gap;
   const { size } = fitNames(couple, zone.w * 0.96, height - used, small ? 11 : 15);
   return (
-    <div className={`absolute flex flex-col items-center justify-center text-center font-serif ${className}`} style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%`, color: zone.ink }}>
+    <div className={`absolute flex flex-col items-center justify-center text-center font-invitation ${className}`} style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%`, color: zone.ink }}>
       {heading && <p className={isGreeting ? "greeting" : "italic"} lang={isGreeting ? design.lang : undefined} style={{ fontSize: `${headSize}cqw`, lineHeight: 1.45, marginBottom: `${gap}cqw`, color: zone.accent }}>{heading}</p>}
       <p key={couple.join("|")} className="w-full font-medium motion-safe:animate-[appear_200ms_ease-out]" style={{ fontSize: `${size}cqw`, lineHeight: 1.06, letterSpacing: "-0.01em" }}>
         <span className="block">{couple[0]}</span>

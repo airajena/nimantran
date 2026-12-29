@@ -4,7 +4,7 @@ import "@/styles/design.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "Indian wedding invitations, made for you | InvitesIn3D", template: "%s | InvitesIn3D" },
+  title: { default: "Indian wedding invitations, made for you | Nimantran", template: "%s | Nimantran" },
   description: site.description,
   openGraph: { siteName: site.name, locale: "en_IN", type: "website", images: [{ url: "/images/share.jpg", width: 1200, height: 630 }] },
   formatDetection: { telephone: false },

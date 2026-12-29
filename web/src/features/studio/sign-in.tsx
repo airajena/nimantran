@@ -11,7 +11,7 @@ export function SignIn() {
   const code = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); if (!/^\d{6}$/.test(String(new FormData(e.currentTarget).get("code")))) { setProblem("The code has six numbers."); return; } setStudio(true); router.push("/studio/orders"); };
   return (
     <main id="main" className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-16">
-      <p className="font-serif text-h2 font-medium">InvitesIn3D Studio</p><h1 className="h1 mt-2">{step === "password" ? "Sign in" : "Your code"}</h1>
+      <p className="font-serif text-h2">Nimantran Studio</p><h1 className="h1 mt-2">{step === "password" ? "Sign in" : "Your code"}</h1>
       <p className="mt-5 border-l-4 border-gold bg-white px-5 py-4 text-small">Preview: this door has no lock yet. Type anything, and do not use a real password. Real accounts come with the backend.</p>
       {step === "password" ? (
         <form key="password" noValidate onSubmit={password} className="mt-7 grid gap-5"><TextField label="Email" name="email" type="email" autoComplete="off" /><TextField label="Password" name="password" type="password" autoComplete="off" /><p role="alert" className="problem">{problem}</p><button className="btn btn-primary">Continue</button></form>

@@ -1,4 +1,6 @@
-# InvitesIn3D
+# Nimantran
+
+The brand was called InvitesIn3D until 29 December 2026. The brief and this folder still carry the old name.
 
 A shop for Indian wedding invitations: 3D websites, videos, function cards and welcome signs.
 

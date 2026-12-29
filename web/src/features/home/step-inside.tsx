@@ -28,7 +28,7 @@ export function StepInside() {
         <PhoneFrame className="mx-auto w-[min(20rem,82vw)] lg:row-span-1 lg:w-full">
           <div className="absolute inset-0" style={{ perspective: "1100px" }}>
             <Image src={faceFile("bagicha", "phone")} alt="" fill sizes="340px" className="object-cover" />
-            <div aria-live="polite" className="absolute flex flex-col items-center justify-center text-center font-serif" style={{ left: `${zone.x}%`, top: `${zone.y - 6}%`, width: `${zone.w}%`, height: `${zone.h + 8}%`, color: zone.ink }}>
+            <div aria-live="polite" className="absolute flex flex-col items-center justify-center text-center font-invitation" style={{ left: `${zone.x}%`, top: `${zone.y - 6}%`, width: `${zone.w}%`, height: `${zone.h + 8}%`, color: zone.ink }}>
               <p className="greeting" lang="hi" style={{ fontSize: "7.4cqw", color: zone.accent }}>{design.greeting}</p>
               <p className="font-medium" style={{ fontSize: `${size}cqw`, lineHeight: 1.05 }}>{couple[0]} <em style={{ fontSize: "0.6em", color: zone.accent }}>and</em><br />{couple[1]}</p>
               <ul className="mt-[4cqw] w-full" style={{ fontSize: "4.1cqw", lineHeight: 1.35 }}>

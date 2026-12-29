@@ -33,7 +33,7 @@ export function Header() {
             <button type="button" aria-haspopup="dialog" className="min-h-11 min-w-11 text-small font-medium" onClick={() => setOpen(true)}>Menu</button>
           </div>
           <Dialog open={open} onClose={() => setOpen(false)} labelledBy="menu-title" className="m-0 h-dvh max-h-none w-full max-w-none">
-              <div className="page flex h-16 shrink-0 items-center justify-between"><h2 id="menu-title" className="font-serif text-h2 font-medium">Menu</h2><button type="button" className="min-h-11 min-w-11 text-small font-medium" onClick={() => setOpen(false)}>Close</button></div>
+              <div className="page flex h-16 shrink-0 items-center justify-between"><h2 id="menu-title" className="font-serif text-h2">Menu</h2><button type="button" className="min-h-11 min-w-11 text-small font-medium" onClick={() => setOpen(false)}>Close</button></div>
               <nav aria-label="Main" className="page flex flex-col pb-12 pt-4">
                 {products.map((p) => <Link key={p.slug} href={`/wedding/${p.slug}`} onClick={() => setOpen(false)} className="border-b border-line py-4 font-serif text-h2">{p.plural}</Link>)}
                 {[...links.slice(2), { href: "/order", label: "Your order" }, { href: "/contact", label: "Contact" }].map((l) => <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="border-b border-line py-4 font-medium">{l.label}</Link>)}
