@@ -1,6 +1,6 @@
 # Nimantran: build plan
 
-**Status, 29 December 2026:** the interface was built first, against a mock in the browser (`web/src/lib/api/`). The version 1 API now exists in `api/` and is tested on its own. Connecting the two is the next step. See the [README](../README.md) and [api/README.md](../api/README.md) for what runs today.
+**Status, 29 December 2026:** version 1 works from start to end: the site talks to the API in `api/`, and one browser test follows an order from the design page to the delivered links. Real Razorpay keys, a real email provider and a real server have not been tried. See the [README](../README.md) and [api/README.md](../api/README.md).
 
 ## Version 1, as the owner decided on 29 December 2026
 
@@ -45,7 +45,7 @@ Question 2 is still open. The questions as they were asked:
 | 2 | "Names everywhere" and "Try it on their phone" meet a privacy rule: no names in URLs. A demo opened by QR code on another phone cannot know the names. | Demos show the design's sample names, and the page says so. Names travel only through a family shortlist, which stores them properly. |
 | 3 | Marigold on ivory has a contrast of 2.6:1. WCAG 2.2 AA needs 3:1 for a mark that carries meaning. | The marigold corner is never the only signal. It always comes with a wine outline and the word "Selected", "Done" or "Approved". |
 | 4 | `gold` on `blush` is 2.8:1. | No meaningful gold line or numeral on blush. Decoration only. |
-| 5 | A strict CSP needs a fresh nonce for each response, so store pages cannot be fully static. | Render store pages on request, with catalogue data cached on the server. Measure in phase 2. If LCP misses 2.5 s, move to hash-based CSP. |
+| 5 | A strict CSP needs a fresh nonce for each response, so store pages cannot be fully static. | Render store pages on request, with catalogue data cached on the server. Measure in phase 2. If LCP misses 2.5 s, move to hash-based CSP. **Built instead:** one policy for every page, in `web/next.config.ts`, that allows inline scripts, because the shop pages are ready-made files. Row 20 of the threat model has the risk that is left. |
 | 6 | Name position and size are set per design, which needs inline `style` attributes. A strict CSP blocks them too. | Allow inline style **attributes** only (`style-src-attr`). Scripts stay strict. Nameplate values are numbers and enums checked by the server, never free text. |
 | 7 | Four font files at first load leaves no room for each design's own lettering. | First load: Cormorant Garamond regular and italic, Plus Jakarta Sans `latin` and `latin-ext`. A design's own font loads when that design comes near the screen. |
 | 8 | "Current stable major" of PostgreSQL is 19, which has only had its `.0` release, last month. | Start on 18 (18.7 today). Move to 19 after a few patch releases. The schema uses nothing specific to either. |

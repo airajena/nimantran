@@ -62,7 +62,7 @@ Not built: the content security policy of the website (20), the separate hostnam
 | 17 | File download | Shared or guessed link | Ownership check, then a link valid for minutes. Bucket fully private | Direct object URL is refused |
 | 18 | Studio sign-in | Guessing, reuse of leaked passwords | Argon2id, required TOTP, throttling by IP and account, no default account | Lockout and TOTP replay tests |
 | 19 | Studio session | Unattended laptop | Short idle timeout, sign in again before a refund or export | Old session is refused |
-| 20 | Every page | Script injection | React escaping, strict CSP, no `dangerouslySetInnerHTML` except escaped JSON-LD | CSP on during all browser tests, payment included |
+| 20 | Every page | Script injection | React escaping, a CSP that allows scripts only from us and Razorpay (inline scripts are still allowed, so the CSP alone would not stop injected ones), no `dangerouslySetInnerHTML` except escaped JSON-LD | CSP on during all browser tests, payment included |
 | 21 | Every write | Cross-site request | CSRF token, `SameSite=Lax`, `__Host-` cookies | Missing token is refused |
 | 22 | Demos and invitations | Their code attacks the store | Separate registrable domain, sandboxed frame or new tab | Demo cannot read a store cookie |
 | 23 | Map links in briefs | Staff or guests sent to a bad site | HTTPS and an allowed list of map hosts. The server never fetches them | Other hosts refused |
