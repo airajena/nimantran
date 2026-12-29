@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { shot, sound } from "./help";
-const pages = ["/", "/wedding/invitation-websites", "/wedding/video-invitations", "/wedding/function-cards", "/wedding/welcome-signs", "/designs/bundi", "/designs/kesar?as=welcome-signs", "/how-it-works", "/questions", "/contact", "/refunds", "/terms", "/privacy", "/artwork", "/shortlist", "/order", "/order/open", "/order/status", "/checkout", "/studio", "/s/not-a-real-list", "/nothing-here"];
+const pages = ["/", "/wedding/invitation-websites", "/wedding/video-invitations", "/wedding/function-cards", "/wedding/welcome-signs", "/designs/bundi", "/designs/kesar?as=welcome-signs", "/designs/gulshan?colour=rose", "/collections/painted", "/collections/embroidered", "/collections/woven", "/collections/rajasthani", "/functions/haldi", "/functions/mehndi", "/functions/sangeet", "/functions/wedding", "/functions/reception", "/features", "/pricing", "/custom", "/save-the-date", "/invitation-wording", "/when-to-send", "/guides", "/guides/what-to-write", "/guides/digital-or-printed", "/how-it-works", "/questions", "/contact", "/refunds", "/terms", "/privacy", "/artwork", "/shortlist", "/order", "/order/open", "/order/status", "/checkout", "/studio", "/s/not-a-real-list", "/nothing-here"];
 for (const path of pages) test(`page ${path}`, async ({ page }) => {
   const errors: string[] = []; page.on("console", (m) => m.type() === "error" && errors.push(m.text())); page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(path); await expect(page.locator("h1").first()).toBeVisible();
@@ -9,11 +9,11 @@ for (const path of pages) test(`page ${path}`, async ({ page }) => {
 });
 test("pages do not jump while loading", async ({ page }) => {
   await page.addInitScript(() => { const w = window as unknown as { jump: number }; w.jump = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { w.jump += (e as unknown as { value: number }).value; })).observe({ type: "layout-shift", buffered: true }); });
-  for (const path of ["/", "/wedding/function-cards", "/designs/rani", "/demo/rani"]) { await page.goto(path, { waitUntil: "networkidle" }); expect(await page.evaluate(() => (window as unknown as { jump: number }).jump), path).toBeLessThan(0.1); }
+  for (const path of ["/", "/wedding/function-cards", "/designs/rani", "/designs/rani?colour=emerald", "/demo/rani", "/features", "/save-the-date"]) { await page.goto(path, { waitUntil: "networkidle" }); expect(await page.evaluate(() => (window as unknown as { jump: number }).jump), path).toBeLessThan(0.1); }
 });
 for (const width of [768, 1024]) test(`fits ${width}`, async ({ page }, info) => {
   test.skip(info.project.name === "phone"); await page.setViewportSize({ width, height: 900 });
-  for (const path of ["/", "/wedding/function-cards", "/designs/rani", "/shortlist", "/how-it-works", "/contact"]) { await page.goto(path); await sound(page, `${path} at ${width}`); await shot(page, path.replace(/\W+/g, "_")); }
+  for (const path of ["/", "/wedding/function-cards", "/designs/rani", "/shortlist", "/how-it-works", "/contact", "/features", "/pricing", "/functions/haldi", "/save-the-date"]) { await page.goto(path); await sound(page, `${path} at ${width}`); await shot(page, path.replace(/\W+/g, "_")); }
 });
 for (const names of [["Om", "Jo"], ["Venkatalakshmi Subramaniam", "Thiruvenkatanathan Ramachandran"], ["वेंकटलक्ष्मी सुब्रमण्यम", "राजराजेश्वरी"], ["வெங்கடலட்சுமி", "சுப்பிரமணியம்"], ["వెంకటలక్ష్మి", "సుబ్రహ్మణ్యం"], ["ವೆಂಕಟಲಕ್ಷ್ಮಿ", "ಸುಬ್ರಹ್ಮಣ್ಯ"], ["വെങ്കടലക്ഷ്മി", "സുബ്രഹ്മണ്യൻ"], ["ਹਰਜੀਤ ਕੌਰ", "ଜଗନ୍ନାଥ"], ["অনির্বাণ চট্টোপাধ্যায়", "ભૂપેન્દ્રસિંહ"]]) test(`names stay on the invitation: ${names[0]}`, async ({ page }) => {
   await page.goto("/designs/kesar");
