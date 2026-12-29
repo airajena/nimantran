@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { collections, inCollection } from "@/content/collections";
 import { designBySlug, designs } from "@/content/designs";
@@ -6,6 +6,7 @@ import { functionPages } from "@/content/functions";
 import { guides } from "@/content/guides";
 import { faceFile, sceneFile } from "@/content/images";
 import { hosts, tones, write } from "@/content/wording";
+import { products } from "@/content/products";
 import { planSending } from "@/lib/calendar";
 
 const there = (file: string) => existsSync(`public${file}`);
@@ -18,4 +19,9 @@ describe("content", () => {
 describe("sending calendar", () => {
   it.each(["near", "india", "abroad"] as const)("runs in date order for guests who are %s", (travel) => { const on = planSending("2027-12-10", travel, "2026-12-29", 5).map((s) => s.on); expect(on).toEqual([...on].sort()); expect(on.at(-1)).toBe("2027-12-09"); });
   it("marks one next step and what has passed", () => { const s = planSending("2027-02-12", "india", "2026-12-29", 5); expect(s.filter((x) => x.state === "now")).toHaveLength(1); expect(s[0].state).toBe("past"); });
+});
+describe("the shop and the API agree", () => {
+  const sql = readFileSync("../api/src/main/resources/db/migration/R__catalog_entries.sql", "utf8");
+  it("on prices, days and change rounds", () => { const rows = [...sql.matchAll(/\('([\w-]+)',\s*'([^']+)',\s*(\d+), (\d+), (\d+), \d+\)/g)].map(([, slug, name, pricePaise, draftWorkingDays, changeRounds]) => ({ slug, name, pricePaise: +pricePaise, draftWorkingDays: +draftWorkingDays, changeRounds: +changeRounds })); expect(rows).toEqual(products.map(({ slug, name, pricePaise, draftWorkingDays, changeRounds }) => ({ slug, name, pricePaise, draftWorkingDays, changeRounds }))); });
+  it("on designs and colours", () => { expect([...sql.matchAll(/\('(\w+)', '(\w+)', (?:true|false), \d+\)/g)].map((m) => `${m[1]} ${m[2]}`).sort()).toEqual(designs.map((d) => `${d.slug} ${d.name}`).sort()); expect([...sql.matchAll(/\('(\w+)', '(\w+)', \d+\)/g)].map((m) => `${m[1]} ${m[2]}`).sort()).toEqual(designs.flatMap((d) => (d.colours?.others ?? []).map((c) => `${d.slug} ${c.slug}`)).sort()); });
 });

@@ -8,7 +8,7 @@ import { canMove, roundsLeft, statusWords } from "@/lib/order-rules";
 
 describe("order status", () => {
   const all = Object.keys(statusWords) as OrderStatus[];
-  const allowed = ["AWAITING_PAYMENT>PAID", "PAID>BRIEF_RECEIVED", "BRIEF_RECEIVED>IN_DESIGN", "IN_DESIGN>DRAFT_READY", "DRAFT_READY>CHANGES_REQUESTED", "DRAFT_READY>APPROVED", "CHANGES_REQUESTED>IN_DESIGN", "APPROVED>DELIVERED", ...all.filter((s) => s !== "DELIVERED" && s !== "CANCELLED").map((s) => `${s}>CANCELLED`)];
+  const allowed = ["AWAITING_PAYMENT>PAID", "AWAITING_PAYMENT>EXPIRED", "PAID>BRIEF_RECEIVED", "BRIEF_RECEIVED>IN_DESIGN", "IN_DESIGN>DRAFT_READY", "DRAFT_READY>CHANGES_REQUESTED", "DRAFT_READY>APPROVED", "CHANGES_REQUESTED>IN_DESIGN", "APPROVED>DELIVERED", ...all.filter((s) => !["DELIVERED", "EXPIRED", "CANCELLED"].includes(s)).map((s) => `${s}>CANCELLED`)];
   it.each(all.flatMap((a) => all.map((b) => [a, b] as const)))("%s to %s follows the list", (a, b) => expect(canMove(a, b)).toBe(allowed.includes(`${a}>${b}`)));
   it("never shows fewer than zero rounds", () => { const r = { draft: 1, sentAt: "", changes: [] }; expect(roundsLeft({ changeRounds: 2, rounds: [r] })).toBe(1); expect(roundsLeft({ changeRounds: 1, rounds: [r, r] })).toBe(0); });
 });

@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { shot, sound } from "./help";
 const pages = ["/", "/wedding/invitation-websites", "/wedding/video-invitations", "/wedding/function-cards", "/wedding/welcome-signs", "/designs/bundi", "/designs/kesar?as=welcome-signs", "/designs/gulshan?colour=rose", "/collections/painted", "/collections/embroidered", "/collections/woven", "/collections/rajasthani", "/functions/haldi", "/functions/mehndi", "/functions/sangeet", "/functions/wedding", "/functions/reception", "/features", "/pricing", "/custom", "/save-the-date", "/invitation-wording", "/when-to-send", "/guides", "/guides/what-to-write", "/guides/digital-or-printed", "/how-it-works", "/questions", "/contact", "/refunds", "/terms", "/privacy", "/artwork", "/shortlist", "/order", "/order/open", "/order/status", "/checkout", "/studio", "/s/not-a-real-list", "/nothing-here"];
+/** Pages whose right answer is a refusal. Chrome writes that status to the console by itself. */
+const refused: Record<string, string> = { "/nothing-here": "404", "/s/not-a-real-list": "404", "/order/status": "401" };
 for (const path of pages) test(`page ${path}`, async ({ page }) => {
   const errors: string[] = []; page.on("console", (m) => m.type() === "error" && errors.push(m.text())); page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(path); await expect(page.locator("h1").first()).toBeVisible();
   await sound(page, path); await shot(page, path.replace(/\W+/g, "_"));
-  expect(errors.filter((e) => !(path === "/nothing-here" && e.includes("404")))).toEqual([]);
+  expect(errors.filter((e) => !(refused[path] && e.includes(`status of ${refused[path]}`)))).toEqual([]);
 });
 test("pages do not jump while loading", async ({ page }) => {
   await page.addInitScript(() => { const w = window as unknown as { jump: number }; w.jump = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { w.jump += (e as unknown as { value: number }).value; })).observe({ type: "layout-shift", buffered: true }); });

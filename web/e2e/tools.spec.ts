@@ -27,7 +27,8 @@ test("the calendar counts back from the wedding", async ({ page }) => {
 });
 test("a message needs a way to answer", async ({ page }) => {
   await page.goto("/custom"); await page.getByRole("button", { name: "Send the message" }).click(); await expect(page.getByText("Write an email address, or a WhatsApp number")).toBeVisible();
-  await page.getByLabel("Your name").fill("Meera"); await page.getByLabel("Email or WhatsApp number").fill("98765 43210"); await page.getByLabel("What would you like us to make?").fill("A design from an old shawl."); await page.getByRole("button", { name: "Send the message" }).click(); await expect(page.getByText("We have your message")).toBeVisible();
+  await page.getByLabel("Your name").fill("Meera"); await page.getByLabel("Email or WhatsApp number").fill("98765 43210"); await page.getByLabel("What would you like us to make?").fill("A design from an old shawl.");
+  await page.route("**/api/**", (r) => r.abort()); await page.getByRole("button", { name: "Send the message" }).click(); await expect(page.getByText("Your message was not sent. It is still here.")).toBeVisible(); await expect(page.getByLabel("Your name")).toHaveValue("Meera");
 });
 test("the menu opens, closes on Escape and gives the focus back", async ({ page }, info) => {
   test.skip(info.project.name === "phone"); await page.goto("/pricing"); const button = page.getByRole("button", { name: "Designs", exact: true }); await button.click(); await expect(page.getByRole("link", { name: "Rajasthani" }).first()).toBeVisible(); await sound(page, "open menu");
