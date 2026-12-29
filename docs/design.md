@@ -69,6 +69,8 @@ The wireframes below are from the plan. Where they and the built pages differ, t
 
 ## 4. Design page
 
+Since 29 December 2026 the page is a walk through the whole invitation, not only a product page. After the top part come the doors, the couple, the functions, the photos, the replies, the other colours, the matching set and the live demo, each drawn in the design's own colours. The drawings below still describe the top part. The invitation chapters live in `web/src/features/invitation/chapters.tsx` and are the same ones the live demo uses, so the page always shows what the demo opens.
+
 ### Phone
 ```text
 | < All designs                        |

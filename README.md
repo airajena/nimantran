@@ -28,6 +28,7 @@ To start again with fresh sample data, clear the site data for `localhost` in th
 | Prices, days, change rounds, what is included | `web/src/content/products.ts` |
 | Designs and their sample names | `web/src/content/designs.ts` |
 | Business name, address, contact | `web/src/content/site.ts` |
+| Function pages, collections, guides, wording helper | `functions.ts`, `collections.ts`, `guides.ts`, `wording.ts` in `web/src/content/` |
 | Questions, steps, family page wording | `web/src/content/` |
 | Pictures | `web/src/content/images.ts`, and [docs/images.md](docs/images.md) |
 | What the backend will replace | `web/src/lib/api/` |
