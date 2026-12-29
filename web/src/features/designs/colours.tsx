@@ -1,10 +1,11 @@
 "use client";
 import Image from "next/image";
 import { PhoneFrame } from "@/components/phone-frame";
-import { FaceText } from "@/components/scene";
+import { FaceText, Scene } from "@/components/scene";
 import { faceFile } from "@/content/images";
 import { Cover } from "@/features/invitation/chapters";
-import type { Design } from "@/lib/api/types";
+import type { Design, Order } from "@/lib/api/types";
+import { cardDate } from "@/lib/dates";
 
 export const knownColour = (design: Design, asked?: string | null) => design.colours?.others.find((c) => c.slug === asked)?.slug;
 export const colourName = (design: Design, colour?: string) => design.colours?.others.find((c) => c.slug === colour)?.name ?? design.colours?.first;
@@ -26,12 +27,18 @@ export function ColourPicker({ design, colour, onColour }: { design: Design; col
   );
 }
 
+/** The picture beside an order: the studio scene, or the chosen colour when it is not the first one. */
+export function OrderScene({ order: o, design, scene, couple, alt, sizes, priority }: { order: Order; design: Design; scene: string; couple: [string, string]; alt: string; sizes: string; priority?: boolean }) {
+  const colour = knownColour(design, o.colour), shown: [string, string] = couple[0].trim() || couple[1].trim() ? couple : design.names;
+  return colour ? <ColourScene design={design} colour={colour} couple={shown} date={cardDate(o.eventDate)} /> : <Scene name={`${scene}-${design.slug}`} design={design} given={couple} date={cardDate(o.eventDate)} alt={alt} sizes={sizes} priority={priority} />;
+}
+
 /** Stands in for the studio picture when another colour is chosen: the same invitation as a screen and a card. */
-export function ColourScene({ design, colour, couple }: { design: Design; colour: string; couple: [string, string] }) {
+export function ColourScene({ design, colour, couple, date }: { design: Design; colour: string; couple: [string, string]; date?: string }) {
   return (
     <div data-design={design.slug} data-colour={colour} className="inv-tint relative aspect-[4/5] overflow-hidden" role="img" aria-label={`${design.name} in ${colourName(design, colour)?.toLowerCase()}, on a phone and as a card`}>
-      <div className="absolute right-[5%] top-[7%] aspect-[5/7] w-[55%] rotate-[5deg] shadow-float" style={{ containerType: "size" }}><Image src={faceFile(design.slug, "card", colour)} alt="" fill sizes="(min-width: 64rem) 24vw, 50vw" className="object-cover" /><FaceText design={design} shape="card" aspect={7 / 5} couple={couple} /></div>
-      <PhoneFrame className="absolute left-[7%] top-[11%] w-[49%] -rotate-[4deg]"><Cover design={design} colour={colour} couple={couple} sizes="(min-width: 64rem) 22vw, 45vw" /></PhoneFrame>
+      <div className="absolute right-[5%] top-[7%] aspect-[5/7] w-[55%] rotate-[5deg] shadow-float" style={{ containerType: "size" }}><Image src={faceFile(design.slug, "card", colour)} alt="" fill sizes="(min-width: 64rem) 24vw, 50vw" className="object-cover" /><FaceText design={design} shape="card" aspect={7 / 5} couple={couple} bottom={date ? [date] : undefined} /></div>
+      <PhoneFrame className="absolute left-[7%] top-[11%] w-[49%] -rotate-[4deg]"><Cover design={design} colour={colour} couple={couple} date={date} sizes="(min-width: 64rem) 22vw, 45vw" /></PhoneFrame>
     </div>
   );
 }

@@ -77,7 +77,7 @@ export const choose = (design: string, name: string) => write((s) => s.shortlist
 
 // Orders
 const reference = () => { const a = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; const r = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => a[b % 32]).join(""); return `INV-${r.slice(0, 4)}-${r.slice(4)}`; };
-export type NewOrder = { designSlug: string; productSlug: string; name: string; email: string; whatsapp: string; eventDate: string };
+export type NewOrder = { designSlug: string; productSlug: string; colour?: string; name: string; email: string; whatsapp: string; eventDate: string };
 export function placeOrder(input: NewOrder) {
   const product = productBySlug(input.productSlug); if (!product || !designBySlug(input.designSlug)) throw new Error("That design is no longer available.");
   const open = read().orders.find((o) => o.reference === read().myOrder && o.status === "AWAITING_PAYMENT" && o.designSlug === input.designSlug && o.productSlug === input.productSlug);
@@ -112,6 +112,9 @@ export function refund(ref: string, paise: number, reason: string) {
   if (!reason.trim()) throw new Error("Write a reason. It goes into the record.");
   patch(ref, (o) => ({ refunds: [...o.refunds, { paise, reason, at: new Date().toISOString() }] }));
 }
+export type Enquiry = { kind: "question" | "custom"; name: string; reach: string; eventDate?: string; message: string };
+/** In the preview nothing leaves this browser, and the page says so. */
+export const sendEnquiry = async (enquiry: Enquiry) => { if (!enquiry.message.trim()) throw new Error("Write a few words first."); };
 // Studio sign-in is only a door handle in the preview. Real accounts and codes come with the backend.
 export const useStudio = () => useStore().studio;
 export const setStudio = (studio: boolean) => write((s) => ({ ...s, studio }));

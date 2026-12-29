@@ -23,11 +23,11 @@ function Art({ design, colour, y, className, sizes = "28rem" }: { design: Design
 const Body = ({ children, className = "" }: { children: ReactNode; className?: string }) => <div className={`flex flex-1 flex-col justify-center px-[8cqi] py-[14cqi] text-center ${className}`}>{children}</div>;
 const Rule = () => <div className="inv-rule my-[6cqi]" />;
 
-export function Cover({ design, colour, couple, sizes = "28rem", live }: ChapterProps) {
+export function Cover({ design, colour, couple, sizes = "28rem", live, date }: ChapterProps & { date?: string }) {
   return (
     <div className="relative aspect-[1080/2340] w-full" style={{ containerType: "size" }}>
       <Image src={faceFile(design.slug, "phone", colour)} alt="" fill sizes={sizes} preload={live} className="object-cover" />
-      <FaceText design={design} shape="phone" aspect={2340 / 1080} couple={couple} />
+      <FaceText design={design} shape="phone" aspect={2340 / 1080} couple={couple} bottom={date ? [date] : undefined} />
     </div>
   );
 }

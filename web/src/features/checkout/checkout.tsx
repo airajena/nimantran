@@ -7,9 +7,10 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { TextField } from "@/components/field";
 import { Modal } from "@/components/modal";
-import { Scene } from "@/components/scene";
+import { Scene, useCouple } from "@/components/scene";
 import { designBySlug } from "@/content/designs";
 import { productBySlug } from "@/content/products";
+import { ColourScene, colourName, knownColour } from "@/features/designs/colours";
 import { DeliveryNote } from "@/features/designs/buy-panel";
 import { useToday } from "@/lib/today";
 import { pay, placeOrder } from "@/lib/api";
@@ -32,29 +33,29 @@ export function Checkout() {
   if (!design || !product) return (
     <div className="page py-24 text-center"><h1 className="h1">Choose a design <em>first</em></h1><p className="lead mx-auto mt-5 max-w-md">This page needs to know which design you want. Pick one, and the order button brings you back here.</p><Link href="/wedding/invitation-websites" className="btn btn-primary mt-8">See the designs</Link></div>
   );
-  return <Form design={design} product={product} date={/^\d{4}-\d{2}-\d{2}$/.test(search.get("date") ?? "") ? search.get("date")! : ""} />;
+  return <Form design={design} colour={knownColour(design, search.get("colour"))} product={product} date={/^\d{4}-\d{2}-\d{2}$/.test(search.get("date") ?? "") ? search.get("date")! : ""} />;
 }
 
-function Form({ design, product, date }: { design: Design; product: Product; date: string }) {
+function Form({ design, colour, product, date }: { design: Design; colour?: string; product: Product; date: string }) {
   const router = useRouter(), today = useToday();
   const { register, handleSubmit, control, setError, formState: { errors } } = useForm<Details>({ resolver: zodResolver(details), defaultValues: { name: "", email: "", whatsapp: "", eventDate: date }, mode: "onTouched" });
   const eventDate = useWatch({ control, name: "eventDate" });
   const [paying, setPaying] = useState<string | null>(null);
   const [failed, setFailed] = useState("");
-  const amount = price(product.pricePaise);
+  const amount = price(product.pricePaise), couple = useCouple(design);
 
   const submit = handleSubmit(({ name, email, whatsapp, eventDate }) => {
     if (checkDelivery(isoDay(new Date()), eventDate, product.draftWorkingDays).result === "late") { setError("eventDate", { message: "This is too close for us to promise a draft in time. Contact us before you order." }, { shouldFocus: true }); return; }
-    setFailed(""); setPaying(placeOrder({ designSlug: design.slug, productSlug: product.slug, name, email, whatsapp, eventDate }));
+    setFailed(""); setPaying(placeOrder({ designSlug: design.slug, colour, productSlug: product.slug, name, email, whatsapp, eventDate }));
   });
   const finish = (paid: boolean) => {
     const order = paying; setPaying(null);
     if (paid && order) { pay(order); router.push("/checkout/done"); } else setFailed("The payment did not go through, and no money was taken. Your order is saved. Try again, or use another way to pay.");
   };
-  const rows = [["First draft", `${product.draftWorkingDays} working days after you send the details`], ["Changes", `${product.changeRounds} rounds included`], ["Tax", "Included"]];
+  const rows = [...(design.colours ? [["Colour", colourName(design, colour)!]] : []), ["First draft", `${product.draftWorkingDays} working days after you send the details`], ["Changes", `${product.changeRounds} rounds included`], ["Tax", "Included"]];
   const summary = (
     <>
-      <Scene name={`${product.scene}-${design.slug}`} design={design} date={eventDate && eventDate > today ? cardDate(eventDate) : undefined} alt={`${design.name} as a ${product.name.toLowerCase()}`} sizes="(min-width: 64rem) 30rem, 100vw" priority />
+      {colour ? <ColourScene design={design} colour={colour} couple={couple} date={eventDate && eventDate > today ? cardDate(eventDate) : undefined} /> : <Scene name={`${product.scene}-${design.slug}`} design={design} date={eventDate && eventDate > today ? cardDate(eventDate) : undefined} alt={`${design.name} as a ${product.name.toLowerCase()}`} sizes="(min-width: 64rem) 30rem, 100vw" priority />}
       <div className="p-6"><p className="font-serif text-h2">{design.name}</p><p className="text-ink-soft">{product.name}</p>
         <dl className="mt-4 divide-y divide-line border-y border-line text-small">{rows.map(([a, b]) => <div key={a} className="flex justify-between gap-6 py-2.5"><dt className="text-ink-soft">{a}</dt><dd className="text-right">{b}</dd></div>)}</dl>
         <p className="mt-4 flex items-baseline justify-between"><span className="font-medium">Total</span><span className="font-serif text-h2">{amount}</span></p></div>
