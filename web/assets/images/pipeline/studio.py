@@ -1,6 +1,6 @@
 """The picture studio. Renders every product picture from the invitation faces.
 blender -b --factory-startup -P studio.py -- <faces> <fabric textures> <art> <output> <samples> <scale %> <job> [job ...]
-Jobs: phone:gulshan  cards:rani  sign:raat  video:bundi  hero  hero-mobile  set  band  doors
+Jobs: phone:gulshan  cards:rani  sign:raat  video:bundi  function:haldi  hero  hero-mobile  set  table  band  doors
 Next to each picture a .json file records where the live text belongs.
 """
 import bpy, sys, math, json, os, zlib
@@ -168,6 +168,10 @@ glassw = plain("glassw", "#8E1230", .06, 0, Transmission_Weight=.55, Coat_Weight
 B = [bangle(gold, .31, .014, .22), bangle(glassw, .305, .009), bangle(glassg, .305, .009), bangle(gold, .315, .020, .30)]
 bowl = lathe([(.001, 0), (.07, 0), (.075, .008), (.11, .03), (.145, .07), (.155, .10), (.161, .104), (.155, .108), (.146, .10), (.13, .07), (.09, .045), (.001, .04)], brass)
 haldi = powder("haldi", "#F0A818"); kumkum = powder("kumkum", "#B4122A"); heap = [lathe([(.001, .118), (.05, .108), (.10, .092), (.139, .078)], m) for m in (haldi, kumkum)]
+LAMP = lathe([(.001, 0), (.05, .004), (.085, .022), (.105, .050), (.110, .056), (.104, .058), (.082, .036), (.045, .022), (.001, .020)], brass, 72); OIL = lathe([(.001, .046), (.092, .046)], plain("oil", "#7A4C14", .04, 0, Coat_Weight=1.), 48)
+HENNA = lathe([(.001, .112), (.05, .104), (.10, .090), (.139, .078)], powder("henna", "#5C5A22")); INDIGO = lathe([(.001, .115), (.05, .106), (.10, .091), (.139, .078)], powder("indigo", "#27418C"))
+flame, fnt, fb = new("fire"); fb.inputs["Emission Color"].default_value = (1, .50, .12, 1); fb.inputs["Emission Strength"].default_value = 5.; FLAME = lathe([(.0001, 0), (.012, .012), (.016, .030), (.010, .058), (.0001, .090)], flame, 28)
+BELL = lathe([(.0001, .034), (.008, .033), (.022, .024), (.028, .008), (.027, -.008), (.018, -.024), (.0001, -.030)], gold, 32)
 for o in list(sc.objects): o.location.z = -50
 STOCK = set(o.name for o in sc.objects)
 def bowlof(x, y, z, k, s=1):
@@ -344,6 +348,59 @@ def s_doors():
         ring = bangle(gold, .085, .012); ring.location = (sx * .10, -.45, .05); boss = lathe([(.0001, .075), (.02, .07), (.04, .045), (.055, .0)], gold, 40); boss.location = (sx * .10, -.36, .02)
     camera((0, 0, 12), (0, 0, 0), 2.16, 54 * 12 / 2.16); render("doors", 1080, 2340, 0)
 
+# ---- one still life for each function, and the maker's table --------------
+def diya(x, y, z, a=0, s=1):
+    """A small brass lamp with a lit wick."""
+    copy(LAMP, x, y, z, (0, 0, a), s); copy(OIL, x, y, z, (0, 0, a), s); copy(FLAME, x + .055 * s * math.cos(a), y + .055 * s * math.sin(a), z + .075 * s, (.9, 0, a - math.pi / 2), s)
+    l = bpy.data.lights.new("flame", "POINT"); l.energy = .7 * s; l.color = (1, .62, .25); l.shadow_soft_size = .02; o = bpy.data.objects.new("flame", l); o.location = (x + .06 * s * math.cos(a), y + .06 * s * math.sin(a), z + .17 * s); sc.collection.objects.link(o)
+def garland(H, pts, kinds, s=.52, step=.135):
+    """Flowers strung close together along a curve."""
+    pts = np.array(pts, float); t = np.linspace(0, 1, 400); n = len(pts) - 1; c = sum(np.outer(math.comb(n, i) * (1 - t) ** (n - i) * t ** i, pts[i]) for i in range(n + 1)); d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]); q = np.random.default_rng(len(pts))
+    for i, v in enumerate(np.arange(0, d[-1], step)):
+        x, y = np.interp(v, d, c[:, 0]), np.interp(v, d, c[:, 1]); copy(LIB[kinds[i % len(kinds)]], x, y, float(H(x, y)) + .05, (q.normal(0, .25), q.normal(0, .25), q.uniform(0, 6)), s * (1.9 if kinds[i % len(kinds)] == "mogra" else 1))
+def bells(H, pts, n=26):
+    """A dancer's string of ankle bells."""
+    pts = np.array(pts, float)
+    for i in range(n): t = i / (n - 1); c = (1 - t) ** 2 * pts[0] + 2 * t * (1 - t) * pts[1] + t * t * pts[2]; q = i * 2.4; copy(BELL, c[0] + .022 * (1 if i % 2 else -1), c[1], float(H(c[0], c[1])) + .045, (.5 * math.sin(q), .5 * math.cos(q), q), 1.0)
+FUNCTIONS = dict(  # cloth, second cloth, card, angle
+    haldi=("#E8AE34", "#F3E3BE", "jharokha", 5), mehndi=("#2E6045", "#D8A540", "bagicha", -5), sangeet=("#A3215A", "#E2A33A", "phulkari", 6), wedding=("#7E1A2B", "#D9A441", "gulshan", -4), reception=("#1F2B52", "#C7A25A", "kesar", 4))
+def s_function(k):
+    q = seeded("function" + k); c1, c2, face, deg = FUNCTIONS[k]; a = math.radians(deg); H = Cloth([(0, .10, a, .50, .68)], shift=(q.uniform(-4, 4), q.uniform(-4, 4))); lay(H, c1, -1.25, 1.25, -1.5, 1.5); z = lambda x, y: float(H(x, y)); m = 1 if deg > 0 else -1
+    sari(H, (m * -1.5, .55), (m * -.55, 1.05), (m * .15, 1.8), .30, c2, 5, int(q.integers(99))); card(face, 0, .10, z(0, .1) + .02, a, .50, k); keep = [(0, .10, a, .54, .74)]
+    if k == "haldi":
+        bowlof(.52, -.86, z(.52, -.86) + .02, 0, 1.75); bowlof(.88, -.42, z(.88, -.42) + .02, 0, 1.05); bowlof(-.86, -.30, z(-.86, -.3) + .02, 0, .95)
+        for x, y, f, s in ((-.66, -.90, "mari1", 1.15), (-.30, -1.06, "mari2", 1.0), (-.92, -.68, "mari2", .9), (.92, -.98, "mari1", .95)): copy(LIB[f], x, y, z(x, y) + .06, (q.normal(0, .15), q.normal(0, .15), q.uniform(0, 6)), s)
+        for x, y, r in ((-.55, -.80, 2.2), (-.75, -.98, .8)): copy(LIB["leaf1"], x, y, z(x, y) + .02, (0, 0, r), .9)
+        petals(H, [(.2, -.80, .1), (.72, .25, .12), (-.7, .1, .1)], 14, [amber, orange], 3, keep)
+    elif k == "mehndi":
+        copy(bowl, .60, -.84, z(.6, -.84) + .02, (0, 0, 0), 1.7); copy(HENNA, .60, -.84, z(.6, -.84) + .02, (0, 0, 0), 1.7); bangles(-.66, -.86, z(-.66, -.86) + .03, 7, .95); bangles(.92, -.28, z(.92, -.28) + .03, 12, .62)
+        for i, (x, y, r) in enumerate(((-.30, -1.0, .3), (-.98, -.42, 2.0), (.22, -.98, -.8), (.98, -1.0, 1.1), (-.95, -.98, 2.8))): copy(LIB["leaf1" if i % 2 else "leaf2"], x, y, z(x, y) + .03, (0, 0, r), 1.15)
+        for x, y in ((-.05, -.92), (.06, -1.02), (-.14, -1.06), (.16, -.86), (-.78, -.36), (-.86, -.24)): copy(LIB["mogra"], x, y, z(x, y) + .05, (q.normal(0, .3), q.normal(0, .3), q.uniform(0, 6)), 1.25)
+    elif k == "sangeet":
+        bells(H, ((-1.05, -.42), (-.75, -1.05), (.05, -.98)), 46); bells(H, ((-1.08, -.60), (-.70, -1.25), (.15, -1.10)), 50); bangles(.88, -.36, z(.88, -.36) + .03, 9, .66)
+        for x, y, f, s in ((.62, -.92, "mari1", 1.15), (.96, -.80, "peony2", 1.0), (.36, -1.10, "mari2", .9)): copy(LIB[f], x, y, z(x, y) + .06, (q.normal(0, .15), q.normal(0, .15), q.uniform(0, 6)), s)
+        copy(LIB["leaf1"], .72, -.80, z(.72, -.8) + .03, (0, 0, .6), 1.0); copy(LIB["leaf2"], .50, -.98, z(.5, -.98) + .03, (0, 0, 2.4), 1.0); petals(H, [(-.72, .05, .12), (.74, .20, .10), (.1, -.78, .08)], 14, [blush, amber], 8, keep)
+    elif k == "wedding":
+        garland(H, ((-.92, .95), (-1.15, -.35), (-.55, -1.25), (.55, -1.05), (1.25, -1.0)), ("mari1", "mari1", "mogra", "mari2", "mari2", "mogra")); bowlof(.74, -.60, z(.74, -.60) + .02, 1, 1.25); diya(.80, -.08, z(.80, -.08) + .02, .5, 1.35); petals(H, [(.76, .34, .08), (-.1, -.76, .08), (-.72, -.30, .06)], 12, [rose, blush], 4, keep)
+    else:
+        for x, y, r, s in ((-.70, -.72, 2.3, 1.7), (-.32, -.98, 1.7, 1.35), (.80, .60, .4, 1.3), (.86, -.12, .2, 1.2)): diya(x, y, z(x, y) + .02, r, s)
+        for x, y, f, s in ((.62, -.90, "peony2", 1.1), (.98, -.62, "peony1", .95), (.28, -1.10, "peony2", .85)): copy(LIB[f], x, y, z(x, y) + .06, (q.normal(0, .15), q.normal(0, .15), q.uniform(0, 6)), s)
+        copy(LIB["leaf1"], .75, -.78, z(.75, -.78) + .03, (0, 0, .4), 1.0); copy(LIB["leaf2"], .46, -1.02, z(.46, -1.02) + .03, (0, 0, 2.3), 1.0); petals(H, [(-.78, .10, .10), (.1, -.80, .08), (-.9, -.3, .1)], 12, [blush, white], 6, keep)
+    toplight(.62 if k == "reception" else 1., .34 if k == "reception" else .5); above(0, -.12, 1.86, .1); render(f"function-{k}", 1200, 1500)
+def brush(x, y, z, a, tip):
+    root = bpy.data.objects.new("brush", None); sc.collection.objects.link(root)
+    for prof, mat in (([(.0001, 0), (.011, .01), (.016, .30), (.012, .62), (.0001, .70)], plain("handle", "#5A1520", .22, 0, Coat_Weight=.8)), ([(.012, -.09), (.0125, 0), (.0001, .001)], gold), ([(.0001, -.20), (.006, -.17), (.013, -.12), (.011, -.085)], plain("hair" + tip, tip, .8))): lathe(prof, mat, 28).parent = root
+    root.location = (x, y, z + .017); root.rotation_euler = (math.pi / 2, 0, a)
+def s_table():
+    q = np.random.default_rng(4); mesh("table", [(-4, -3, 0), (4, -3, 0), (4, 3, 0), (-4, 3, 0)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], plaster("#F3E6D6")); H = lambda x, y: np.zeros_like(np.asarray(x, float))
+    for i, k in enumerate(("kantha", "dakhan", "raat", "phulkari", "kashida")): a = math.radians(38 - i * 17); r = 1.02; card(k, .84 - r * math.sin(a), -.98 + r * math.cos(a), .012 + i * .0165, a, .30)
+    FACE.clear(); photo(f"{ART}/a16.jpg", 1.78, .30, .02, math.radians(-7), .30, .40); phone("bundi", -.62, -.02, .02, math.radians(7), name="phone")
+    for x, y, m, s in ((-.02, -.86, INDIGO, 1.0), (.34, -.98, heap[0], .85), (-.30, -.98, heap[1], .85), (.06, -.50, HENNA, .7)): copy(bowl, x, y, .005, (0, 0, 0), s); copy(m, x, y, .005, (0, 0, 0), s)
+    brush(1.70, -.78, 0, 1.15, "#8E1230"); brush(1.86, -.62, 0, .95, "#27418C"); sari(H, (1.55, 1.7), (2.05, .85), (2.9, .55), .40, "#98193A", 6, 3)
+    for x, y, f, s, r in ((-1.62, .80, "peony1", 1.05, .3), (-1.88, .52, "mari1", .95, 1.2), (-1.36, .98, "peony2", .9, 2.)): copy(LIB[f], x, y, .09, (.1, -.05, r), s)
+    for x, y, r in ((-1.5, .66, -.9), (-1.75, .7, 2.6), (-1.95, .75, 1.3)): copy(LIB["leaf1"], x, y, .03, (0, 0, r), 1.0)
+    petals(H, [(-1.35, .35, .12), (1.45, .78, .10), (-1.3, -.7, .14)], 12, [rose, amber], 5, [(-.62, -.02, 0, .46, .84), (.84, .1, 0, .8, .7)]); toplight(1.0, .55); above(.10, 0, 3.9, .1); render("table", 2880, 1620, 0)
+
 p = bpy.context.preferences.addons["cycles"].preferences; r = sc.render; r.engine = "CYCLES"; c = sc.cycles
 try:
     p.compute_device_type = "OPTIX"; p.get_devices()
@@ -352,11 +409,11 @@ try:
 except Exception as e: print("GPU not available", e)
 c.samples = int(SPP); c.use_adaptive_sampling = True; c.adaptive_threshold = .02; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.max_bounces = 7
 sc.view_settings.view_transform = "Khronos PBR Neutral"; os.makedirs(OUT, exist_ok=True)
-SCENES = dict(phone=s_phone, cards=s_cards, sign=s_sign, video=s_video)
+SCENES = dict(phone=s_phone, cards=s_cards, sign=s_sign, video=s_video, function=s_function)
 for job in JOBS:
     try:
         if ":" in job: kind, k = job.split(":"); SCENES[kind](k)
-        else: {"hero": lambda: s_hero(False), "hero-mobile": lambda: s_hero(True), "set": s_set, "band": s_band, "doors": s_doors}[job]()
+        else: {"hero": lambda: s_hero(False), "hero-mobile": lambda: s_hero(True), "set": s_set, "table": s_table, "band": s_band, "doors": s_doors}[job]()
     except Exception:
         import traceback; traceback.print_exc()
     clear()
