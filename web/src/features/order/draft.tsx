@@ -3,12 +3,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Modal } from "@/components/modal";
-import { Scene } from "@/components/scene";
+import { groupsIn } from "@/lib/guest-groups";
+import { OrderScene } from "@/features/designs/colours";
 import { designBySlug } from "@/content/designs";
 import { productBySlug } from "@/content/products";
 import { approveDraft, saveChanges, sendRound } from "@/lib/api";
 import type { Order } from "@/lib/api/types";
-import { cardDate, longDate, shortDate } from "@/lib/dates";
+import { longDate, shortDate } from "@/lib/dates";
 import { roundsLeft } from "@/lib/order-rules";
 import { WithOrder } from "./with-order";
 
@@ -26,15 +27,17 @@ function Review({ order: o }: { order: Order }) {
   const couple: [string, string] = o.brief.first === "one" ? [o.brief.one, o.brief.two] : [o.brief.two, o.brief.one];
   const add = () => { if (!wish.trim()) { setNote("Write what should be different."); return; } saveChanges(o.reference, [...changes, { area, wish: wish.trim() }]); setWish(""); setNote(""); };
   const openSend = () => { if (wish.trim()) { setNote("Add this change to the list first, or clear the box."); return; } if (!changes.length) { setNote("Add at least one change to the list."); return; } setAsking("send"); };
+  const groups = groupsIn(o.brief.functions);
   const checks = [
     { id: "names", label: "The names are spelt correctly", value: couple.join(" and ") },
     { id: "dates", label: "The dates and times are correct", value: o.brief.functions.map((f) => `${f.name}: ${f.date ? longDate(f.date) : "no date given"}${f.time ? `, ${f.time}` : ""}`).join("\n") },
     { id: "venues", label: "The venues are correct", value: o.brief.functions.map((f) => `${f.name}: ${f.venue || "no venue given"}`).join("\n") },
+    ...(groups.length ? [{ id: "guests", label: "Each group sees the right functions", value: groups.map((g) => `${g}: ${o.brief.functions.filter((f) => !f.guestGroups?.length || f.guestGroups.includes(g)).map((f) => f.name).join(", ")}`).join("\n") }] : []),
   ];
   return (
     <div className="page grid gap-12 py-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-16">
       <div className="lg:sticky lg:top-10 lg:self-start">
-        <Scene name={`${product.scene}-${design.slug}`} design={design} given={couple} date={cardDate(o.eventDate)} alt={`Draft ${draft.number} of your ${product.name.toLowerCase()}`} sizes="(min-width: 64rem) 48vw, 100vw" priority />
+        <OrderScene order={o} scene={product.scene} design={design} couple={couple} alt={`Draft ${draft.number} of your ${product.name.toLowerCase()}`} sizes="(min-width: 64rem) 48vw, 100vw" priority />
         <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6"><p className="text-small text-ink-soft">Draft {draft.number}, sent {shortDate(draft.sentAt)}. In this preview the draft is a sample.</p><Link href={`/demo/${design.slug}`} target="_blank" className="link inline-flex min-h-11 items-center font-medium">Open it full size</Link></div>
       </div>
       <div>

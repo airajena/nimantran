@@ -3,14 +3,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { TextArea, TextField } from "@/components/field";
-import { Scene } from "@/components/scene";
+import { OrderScene } from "@/features/designs/colours";
 import { designBySlug } from "@/content/designs";
 import { productBySlug } from "@/content/products";
 import { scripts } from "@/content/steps";
 import { saveBrief, submitBrief } from "@/lib/api";
 import type { Brief, Order, WeddingFunction } from "@/lib/api/types";
 import { briefDone, functionDone, PHOTO_COUNT, photoProblem, shift } from "@/lib/brief";
-import { addWorkingDays, cardDate, clock, isoDay, longDate } from "@/lib/dates";
+import { groupsIn, sees } from "@/lib/guest-groups";
+import { addWorkingDays, clock, isoDay, longDate } from "@/lib/dates";
+import { GuestGroups } from "./guest-groups";
 import { WithOrder } from "./with-order";
 
 export function BriefPage() {
@@ -20,11 +22,12 @@ export function BriefPage() {
 }
 
 const usual = ["Haldi", "Mehndi", "Sangeet", "Wedding", "Reception"];
-const sections = [["couple", "The couple"], ["families", "The families"], ["functions", "Functions"], ["languages", "Language"], ["music", "Music"], ["photos", "Photos"], ["wishes", "Anything else"]] as const;
+const sections = [["couple", "The couple"], ["families", "The families"], ["functions", "Functions"], ["guests", "Guest links"], ["languages", "Language"], ["music", "Music"], ["photos", "Photos"], ["wishes", "Anything else"]] as const;
 
 function Form({ order }: { order: Order }) {
   const router = useRouter();
   const [brief, setBrief] = useState(order.brief);
+  const [groups, setGroups] = useState(() => groupsIn(order.brief.functions));
   const [saving, setSaving] = useState(false), [tried, setTried] = useState(false), [photoNotes, setPhotoNotes] = useState<string[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined), latest = useRef<Brief | null>(null);
   const flush = useCallback(() => { clearTimeout(timer.current); if (latest.current) { saveBrief(order.reference, latest.current); latest.current = null; } setSaving(false); }, [order.reference]);
@@ -32,16 +35,17 @@ function Form({ order }: { order: Order }) {
   useEffect(() => { addEventListener("pagehide", flush); return () => { removeEventListener("pagehide", flush); flush(); }; }, [flush]);
 
   const setFunction = (i: number, part: Partial<WeddingFunction>) => change({ functions: brief.functions.map((f, n) => (n === i ? { ...f, ...part } : f)) });
-  const add = (name: string) => change({ functions: [...brief.functions, { id: crypto.randomUUID(), name, date: order.eventDate, time: "", venue: brief.functions.at(-1)?.venue ?? "", address: brief.functions.at(-1)?.address ?? "" }] });
+  const add = (name: string) => change({ functions: [...brief.functions, { id: crypto.randomUUID(), name, date: order.eventDate, time: "", venue: brief.functions.at(-1)?.venue ?? "", address: brief.functions.at(-1)?.address ?? "", guestGroups: [] }] });
   const addPhotos = (files: FileList | null) => {
     const list = [...(files ?? [])], problems = list.map(photoProblem), good = list.filter((_, i) => !problems[i]), room = PHOTO_COUNT - brief.photos.length;
     setPhotoNotes([...problems.filter((p) => p !== null), ...(good.length > room ? [`You can send up to ${PHOTO_COUNT} photos. We kept the first ${PHOTO_COUNT}.`] : [])]);
     if (good.length) change({ photos: [...brief.photos, ...good.slice(0, room).map((f) => ({ name: f.name, size: f.size }))] });
   };
-  const done = briefDone(brief), ready = done.couple && done.functions, sentBefore = order.status === "BRIEF_RECEIVED";
+  const website = productBySlug(order.productSlug)!.kind === "website", emptyGroup = groups.find((g) => !sees(brief.functions, g).length);
+  const done = { ...briefDone(brief), guests: groups.length > 0 && !emptyGroup }, ready = done.couple && done.functions && !emptyGroup, sentBefore = order.status === "BRIEF_RECEIVED";
   const send = () => {
     setTried(true); flush();
-    if (!ready) { document.getElementById(done.couple ? "functions" : "couple")?.scrollIntoView(); return; }
+    if (!ready) { document.getElementById(!done.couple ? "couple" : !done.functions ? "functions" : "guests")?.scrollIntoView(); return; }
     if (!sentBefore) submitBrief(order.reference);
     router.push("/order/status");
   };
@@ -53,7 +57,7 @@ function Form({ order }: { order: Order }) {
   return (
     <div className="page grid gap-12 pb-24 pt-10 lg:grid-cols-[15rem_1fr_19rem] lg:gap-14 lg:pt-16">
       <nav aria-label="Parts of the form" className="hidden lg:sticky lg:top-10 lg:block lg:self-start">
-        <ul className="border-t border-line">{sections.map(([id, label]) => <li key={id} className="border-b border-line"><a href={`#${id}`} className="flex min-h-11 items-center justify-between py-2 text-small font-medium hover:text-wine">{label}<span className={done[id] ? "text-success" : "text-ink-soft"}>{done[id] ? "Done" : id === "couple" || id === "functions" ? "Needed" : ""}</span></a></li>)}</ul>
+        <ul className="border-t border-line">{sections.filter(([id]) => website || id !== "guests").map(([id, label]) => <li key={id} className="border-b border-line"><a href={`#${id}`} className="flex min-h-11 items-center justify-between py-2 text-small font-medium hover:text-wine">{label}<span className={done[id] ? "text-success" : "text-ink-soft"}>{done[id] ? "Done" : id === "couple" || id === "functions" ? "Needed" : ""}</span></a></li>)}</ul>
       </nav>
       <div className="min-w-0">
         <h1 className="h1">Tell us about <em>the wedding</em></h1>
@@ -103,6 +107,9 @@ function Form({ order }: { order: Order }) {
           <div className="mt-5 flex flex-wrap items-center gap-3"><span className="text-small text-ink-soft">Add</span>{[...usual.filter((n) => !brief.functions.some((f) => f.name === n)), "Another"].map((n) => <button key={n} type="button" className="min-h-11 rounded-edge border border-gold px-4 text-small font-medium hover:border-wine hover:text-wine" onClick={() => add(n === "Another" ? "" : n)}>{n}</button>)}</div>
         </Part>
 
+        {website && <Part id="guests" title="Guest links" text="Each group gets its own link and sees only its own functions. Skip this if everyone is invited to everything.">
+          <GuestGroups functions={brief.functions} groups={groups} onGroups={setGroups} onFunctions={(functions) => change({ functions })} tried={tried} />
+        </Part>}
         <Part id="languages" title="Language" text="English, and one Indian language if you like. It is part of the price.">
           <label className="field block max-w-sm"><span>Second language</span><select className="input" value={brief.languages[1] ?? ""} onChange={(e) => change({ languages: ["English", ...(e.target.value ? [e.target.value] : [])] })}><option value="">Only English</option>{scripts.flatMap((s) => s.name.split(" and ")).map((n) => <option key={n}>{n}</option>)}</select></label>
         </Part>
@@ -122,11 +129,11 @@ function Form({ order }: { order: Order }) {
         <div className="mt-14 bg-blush p-6 sm:p-9">
           <h2 className="h2">{sentBefore ? "Finished changing things?" : "Ready to send?"}</h2>
           <p className="mt-3">{sentBefore ? "Your designer has not started, so your changes are used as they are saved." : `If you send this today, your first draft is ready by ${longDate(addWorkingDays(isoDay(new Date()), order.draftWorkingDays))}. You can still change things until your designer starts.`}</p>
-          <div role="alert">{tried && !ready && <p className="problem">{!done.couple ? "We need both names of the couple." : !brief.functions.length ? "Add at least one function." : "One of the functions is missing its name, date, time or venue."}</p>}</div>
+          <div role="alert">{tried && !ready && <p className="problem">{!done.couple ? "We need both names of the couple." : !brief.functions.length ? "Add at least one function." : !done.functions ? "One of the functions is missing its name, date, time or venue." : `The group ${emptyGroup} has no functions yet.`}</p>}</div>
           <button type="button" className="btn btn-primary mt-6" onClick={send}>{sentBefore ? "Go to your order" : "Send to the designer"}</button>
         </div>
       </div>
-      <aside aria-label="Your design" className="hidden lg:sticky lg:top-10 lg:block lg:self-start"><Scene name={`${product.scene}-${design.slug}`} design={design} given={couple} date={cardDate(order.eventDate)} alt={`${design.name} with your names`} sizes="19rem" /><p className="mt-3 text-small text-ink-soft">{design.name}. A picture to give you an idea. Your draft is made by hand.</p></aside>
+      <aside aria-label="Your design" className="hidden lg:sticky lg:top-10 lg:block lg:self-start"><OrderScene order={order} scene={product.scene} design={design} couple={couple} alt={`${design.name} with your names`} sizes="19rem" /><p className="mt-3 text-small text-ink-soft">{design.name}. A picture to give you an idea. Your draft is made by hand.</p></aside>
     </div>
   );
 }

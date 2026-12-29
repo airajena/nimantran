@@ -1,16 +1,15 @@
 "use client";
 import Link from "next/link";
-import { Scene } from "@/components/scene";
+import { OrderScene } from "@/features/designs/colours";
 import { designBySlug } from "@/content/designs";
 import { productBySlug } from "@/content/products";
-import { cardDate } from "@/lib/dates";
 import { price } from "@/lib/money";
 import { WithOrder } from "./with-order";
 
 export function Paid() {
   return <WithOrder>{(o) => { const design = designBySlug(o.designSlug)!, product = productBySlug(o.productSlug)!; return (
     <div className="page grid items-center gap-12 py-12 lg:grid-cols-2 lg:gap-20 lg:py-20">
-      <Scene name={`${product.scene}-${design.slug}`} design={design} given={[o.brief.one, o.brief.two]} date={cardDate(o.eventDate)} alt={`${design.name} with your names`} sizes="(min-width: 64rem) 45vw, 100vw" priority />
+      <OrderScene order={o} scene={product.scene} design={design} couple={[o.brief.one, o.brief.two]} alt={`${design.name} with your names`} sizes="(min-width: 64rem) 45vw, 100vw" priority />
       <div>
         {o.status === "AWAITING_PAYMENT" ? <><h1 className="h1">This order is <em>not paid yet</em></h1><p className="mt-5"><Link href="/order/status" className="btn btn-primary">See your order</Link></p></> : <>
           <h1 className="h1">Thank you. <em>We have your order.</em></h1>

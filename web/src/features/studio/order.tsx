@@ -5,6 +5,7 @@ import { TextArea, TextField } from "@/components/field";
 import { Modal } from "@/components/modal";
 import { designBySlug } from "@/content/designs";
 import { productBySlug } from "@/content/products";
+import { colourName } from "@/features/designs/colours";
 import { cancelOrder, deliver, refund, sendDraft, startDesign, useOrders } from "@/lib/api";
 import type { Order } from "@/lib/api/types";
 import { longDate, shortDate } from "@/lib/dates";
@@ -30,7 +31,7 @@ function Detail({ order: o }: { order: Order }) {
   };
   const giveBack = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const f = new FormData(e.currentTarget); attempt(() => refund(o.reference, Math.round(Number(f.get("amount")) * 100), String(f.get("reason") ?? ""))); };
   const lists: [string, [string, string][]][] = [
-    ["Order", [["Design", design.name], ["Product", product.name], ["Price", price(o.pricePaise)], ["Placed", shortDate(o.placedAt)], ["Draft due", o.draftDue ? longDate(o.draftDue) : "Counted from the day the details arrive"], ["Wedding", longDate(o.eventDate)], ["Rounds left", `${roundsLeft(o)} of ${o.changeRounds}`]]],
+    ["Order", [["Design", design.name], ...(design.colours ? [["Colour", colourName(design, o.colour)!] as [string, string]] : []), ["Product", product.name], ["Price", price(o.pricePaise)], ["Placed", shortDate(o.placedAt)], ["Draft due", o.draftDue ? longDate(o.draftDue) : "Counted from the day the details arrive"], ["Wedding", longDate(o.eventDate)], ["Rounds left", `${roundsLeft(o)} of ${o.changeRounds}`]]],
     ["Customer", [["Name", o.name], ["Email", o.email], ["WhatsApp", o.whatsapp]]],
   ];
   const details: [string, string][] = [["Couple", (b.first === "one" ? [b.one, b.two] : [b.two, b.one]).filter(Boolean).join(", then ")], ...((b.familyOrder === "one" ? [["Family, first", b.familyOne], ["Family, second", b.familyTwo]] : [["Family, first", b.familyTwo], ["Family, second", b.familyOne]]) as [string, string][]), ["Languages", b.languages.join(", ")], ["Music", b.music], ["Photos", b.photos.map((p) => p.name).join(", ")], ["Wishes", b.wishes]];
@@ -55,7 +56,7 @@ function Detail({ order: o }: { order: Order }) {
           {o.rounds.length > 0 && <section><h2 className="h2">Changes asked</h2>{[...o.rounds].reverse().map((r, i) => <div key={r.sentAt} className="mt-3 border-t border-line pt-3"><h3 className="font-sans text-small font-medium">Round {o.rounds.length - i}, on draft {r.draft}, {shortDate(r.sentAt)}</h3><ol className="mt-1 list-decimal pl-5">{r.changes.map((c, n) => <li key={n}><span className="font-medium">{c.area}.</span> {c.wish}</li>)}</ol></div>)}</section>}
           <section><h2 className="h2 mb-3">Wedding details</h2>
             {b.submittedAt || o.sample || b.savedAt ? <>{!b.submittedAt && !o.sample && <p className="mb-3 text-small text-ink-soft">Not sent yet. This is what the customer has written so far.</p>}{rows(details)}
-              <div className="relative mt-5 overflow-x-auto" role="region" aria-label="Functions" tabIndex={0}><table className="table"><thead><tr><th>Function</th><th>Date</th><th>Time</th><th>Venue</th></tr></thead><tbody>{b.functions.map((f) => <tr key={f.id}><td className="font-medium">{f.name}</td><td>{f.date ? shortDate(f.date) : "Not given"}</td><td>{f.time || "Not given"}</td><td>{f.venue || "Not given"}{f.address && <span className="block text-ink-soft">{f.address}</span>}</td></tr>)}</tbody></table></div></> : <p className="text-ink-soft">The customer has not started the form.</p>}
+              <div className="relative mt-5 overflow-x-auto" role="region" aria-label="Functions" tabIndex={0}><table className="table"><thead><tr><th>Function</th><th>Date</th><th>Time</th><th>Venue</th><th>Guests</th></tr></thead><tbody>{b.functions.map((f) => <tr key={f.id}><td className="font-medium">{f.name}</td><td>{f.date ? shortDate(f.date) : "Not given"}</td><td>{f.time || "Not given"}</td><td>{f.venue || "Not given"}{f.address && <span className="block text-ink-soft">{f.address}</span>}</td><td>{f.guestGroups?.join(", ") || "Everyone"}</td></tr>)}</tbody></table></div></> : <p className="text-ink-soft">The customer has not started the form.</p>}
           </section>
           {o.drafts.length > 0 && <section><h2 className="h2">Drafts sent</h2><ul className="mt-3 divide-y divide-line border-y border-line text-small">{o.drafts.map((d) => <li key={d.number} className="py-2">Draft {d.number}, {shortDate(d.sentAt)}{d.note && `. ${d.note}`}</li>)}</ul></section>}
         </div>

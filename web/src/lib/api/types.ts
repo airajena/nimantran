@@ -7,7 +7,7 @@ export type Product = { slug: string; kind: "website" | "video" | "cards" | "sig
 export type Design = { slug: string; name: string; tradition: string; style: string; names: [string, string]; city: string; greeting: string; lang: string; summary: string; story: string; art: { title: string; holder: string; licence: string; url: string }; /** The colour of the original work, then the others we have made. Only on designs that suit it. */ colours?: { first: string; others: { slug: string; name: string }[] } };
 
 export type OrderStatus = "AWAITING_PAYMENT" | "PAID" | "BRIEF_RECEIVED" | "IN_DESIGN" | "DRAFT_READY" | "CHANGES_REQUESTED" | "APPROVED" | "DELIVERED" | "CANCELLED";
-export type WeddingFunction = { id: string; name: string; date: string; time: string; venue: string; address: string };
+export type WeddingFunction = { id: string; name: string; date: string; time: string; venue: string; address: string; /** Who sees it. Each group gets its own link. Empty means every guest. */ guestGroups?: string[] };
 export type Brief = {
   one: string; two: string; first: "one" | "two";
   familyOne: string; familyTwo: string; familyOrder: "one" | "two";

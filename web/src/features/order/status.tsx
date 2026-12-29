@@ -1,8 +1,9 @@
 "use client";
+import { groupsIn } from "@/lib/guest-groups";
 import Link from "next/link";
 import { useState } from "react";
 import { Modal } from "@/components/modal";
-import { Scene } from "@/components/scene";
+import { OrderScene } from "@/features/designs/colours";
 import { ShareLink } from "@/components/share-link";
 import { designBySlug } from "@/content/designs";
 import { faceFile, sceneFile } from "@/content/images";
@@ -10,7 +11,7 @@ import { productBySlug } from "@/content/products";
 import { site } from "@/content/site";
 import { pay } from "@/lib/api";
 import type { Order, OrderStatus } from "@/lib/api/types";
-import { cardDate, longDate, shortDate } from "@/lib/dates";
+import { longDate, shortDate } from "@/lib/dates";
 import { price } from "@/lib/money";
 import { roundsLeft, statusWords } from "@/lib/order-rules";
 import { WithOrder } from "./with-order";
@@ -55,7 +56,7 @@ function View({ order: o }: { order: Order }) {
         {!site.termsConfirmed && <p className="mt-8 border-l-4 border-gold bg-white px-5 py-4 text-small">Preview: to play the designer’s part and move this order on, <Link href="/studio/orders" className="link">open Studio</Link>.</p>}
       </div>
       <aside aria-label="Your order" className="border border-line bg-white lg:self-start">
-        <Scene name={`${product.scene}-${design.slug}`} design={design} given={[o.brief.one, o.brief.two]} date={cardDate(o.eventDate)} alt={`${design.name} with your names`} sizes="(min-width: 64rem) 32rem, 100vw" priority />
+        <OrderScene order={o} scene={product.scene} design={design} couple={[o.brief.one, o.brief.two]} alt={`${design.name} with your names`} sizes="(min-width: 64rem) 32rem, 100vw" priority />
         <dl className="divide-y divide-line px-6 py-3 text-small">{facts.map(([a, b]) => <div key={a} className="flex justify-between gap-6 py-2.5"><dt className="text-ink-soft">{a}</dt><dd className="text-right font-medium">{b}</dd></div>)}</dl>
       </aside>
       <Modal open={paying} onClose={() => setPaying(false)} title="Test payment" back="Close without paying" actions={<button type="button" className="btn btn-primary" onClick={() => { pay(o.reference); setPaying(false); }}>Pay {price(o.pricePaise)} (test)</button>}><p>No money moves here. Razorpay’s own window opens at this point once it is connected.</p></Modal>
@@ -64,7 +65,8 @@ function View({ order: o }: { order: Order }) {
 }
 
 function Files({ order: o }: { order: Order }) {
-  const kind = productBySlug(o.productSlug)!.kind;
+  const kind = productBySlug(o.productSlug)!.kind, groups = groupsIn(o.brief.functions);
+  if (kind === "website" && groups.length) return <div className="mt-8 bg-blush p-6 sm:p-8"><h2 className="h2">Your invitation links</h2><p className="mt-2 text-ink-soft">One for each group. Take care to send the right one. In this preview they all open the sample invitation.</p>{groups.map((g) => <section key={g} aria-label={`Link for ${g}`} className="mt-6 border-t border-gold pt-5"><h3 className="font-serif text-h2">{g}</h3><p className="mb-4 text-small text-ink-soft">{o.brief.functions.filter((f) => !f.guestGroups?.length || f.guestGroups.includes(g)).map((f) => f.name).join(", ")}</p><ShareLink path={`/demo/${o.designSlug}`} message="You are invited to our wedding." /></section>)}</div>;
   if (kind === "website") return <div className="mt-8 bg-blush p-6 sm:p-8"><h2 className="h2">Your invitation link</h2><p className="mb-5 mt-2 text-ink-soft">Send it to your guests. In this preview it opens the sample invitation.</p><ShareLink path={`/demo/${o.designSlug}`} message="You are invited to our wedding." primary /></div>;
   const files = kind === "video" ? [["Your video", sceneFile(`video-${o.designSlug}`)]] : kind === "cards" ? [["Your cards", faceFile(o.designSlug, "card")]] : [["Your welcome sign", faceFile(o.designSlug, "card")]];
   return <div className="mt-8 bg-blush p-6 sm:p-8"><h2 className="h2">Your files</h2><ul className="mt-4 divide-y divide-gold border-y border-gold">{files.map(([label, file]) => <li key={label} className="flex items-center justify-between gap-4 py-3"><span>{label}<span className="block text-small text-ink-soft">Sample picture. The real files come from the designer. Sent {shortDate(o.approvedAt ?? o.placedAt)}</span></span><a href={file} download className="link inline-flex min-h-11 items-center font-medium">Download</a></li>)}</ul></div>;
