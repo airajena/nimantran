@@ -1,0 +1,11 @@
+import { isoDay } from "@/lib/dates";
+import { call } from "./http";
+import type { Shortlist } from "./types";
+type OwnerView = { names: [string, string]; designs: string[]; choices: Shortlist["choices"]; viewToken: string; expiresAt: string };
+const toList = (v: OwnerView): Shortlist => ({ token: v.viewToken, names: v.names, designs: v.designs, choices: v.choices, expiresOn: isoDay(new Date(v.expiresAt)) });
+export const loadShortlist = async () => toList(await call<OwnerView>("GET", "/shortlists/mine"));
+export const shareShortlist = async (names: [string, string], designs: string[]) => toList(await call<OwnerView>("POST", "/shortlists", { names, designs }));
+export const deleteShortlist = () => call("DELETE", "/shortlists/mine");
+export type FamilyView = { names: [string, string]; designs: string[]; myChoice?: string | null; expiresAt: string };
+export const loadFamily = (token: string) => call<FamilyView>("GET", `/shortlists/view/${encodeURIComponent(token)}`);
+export const choose = (token: string, design: string, name: string) => call<FamilyView>("PUT", `/shortlists/view/${encodeURIComponent(token)}/choice`, { design, name });

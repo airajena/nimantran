@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { PhoneFrame } from "@/components/phone-frame";
-import { FaceText, Scene } from "@/components/scene";
+import { FaceText, Scene, useCouple } from "@/components/scene";
 import { faceFile } from "@/content/images";
 import { Cover } from "@/features/invitation/chapters";
 import type { Design, Order } from "@/lib/api/types";
@@ -29,8 +29,8 @@ export function ColourPicker({ design, colour, onColour }: { design: Design; col
 
 /** The picture beside an order: the studio scene, or the chosen colour when it is not the first one. */
 export function OrderScene({ order: o, design, scene, couple, alt, sizes, priority }: { order: Order; design: Design; scene: string; couple: [string, string]; alt: string; sizes: string; priority?: boolean }) {
-  const colour = knownColour(design, o.colour), shown: [string, string] = couple[0].trim() || couple[1].trim() ? couple : design.names;
-  return colour ? <ColourScene design={design} colour={colour} couple={shown} date={cardDate(o.eventDate)} /> : <Scene name={`${scene}-${design.slug}`} design={design} given={couple} date={cardDate(o.eventDate)} alt={alt} sizes={sizes} priority={priority} />;
+  const colour = knownColour(design, o.colour), typed = useCouple(design), shown = couple[0].trim() || couple[1].trim() ? couple : typed;
+  return colour ? <ColourScene design={design} colour={colour} couple={shown} date={cardDate(o.eventDate)} /> : <Scene name={`${scene}-${design.slug}`} design={design} given={shown} date={cardDate(o.eventDate)} alt={alt} sizes={sizes} priority={priority} />;
 }
 
 /** Stands in for the studio picture when another colour is chosen: the same invitation as a screen and a card. */

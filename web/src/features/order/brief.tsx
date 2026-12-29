@@ -1,23 +1,26 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { TextArea, TextField } from "@/components/field";
 import { OrderScene } from "@/features/designs/colours";
 import { designBySlug } from "@/content/designs";
 import { productBySlug } from "@/content/products";
 import { scripts } from "@/content/steps";
-import { saveBrief, submitBrief } from "@/lib/api";
+import { useNames } from "@/lib/api";
+import { problemText } from "@/lib/api/http";
+import { addPhoto, removePhoto, submitBrief } from "@/lib/api/orders";
+import { useBriefSaver } from "@/lib/use-brief";
 import type { Brief, Order, WeddingFunction } from "@/lib/api/types";
-import { briefDone, functionDone, PHOTO_COUNT, photoProblem, shift } from "@/lib/brief";
+import { briefDone, coupleOf, functionDone, PHOTO_COUNT, photoProblem, shift } from "@/lib/brief";
 import { groupsIn, sees } from "@/lib/guest-groups";
 import { addWorkingDays, clock, isoDay, longDate } from "@/lib/dates";
 import { GuestGroups } from "./guest-groups";
 import { WithOrder } from "./with-order";
 
 export function BriefPage() {
-  return <WithOrder>{(o) => o.status === "PAID" || o.status === "BRIEF_RECEIVED" ? <Form key={o.reference} order={o} /> : (
-    <div className="page max-w-3xl py-24"><h1 className="h1">{o.status === "AWAITING_PAYMENT" ? <>This opens <em>after you pay</em></> : <>Your designer has <em>started</em></>}</h1><p className="lead mt-5">{o.status === "AWAITING_PAYMENT" ? "Your order is saved. Pay first, then tell us about the wedding." : "The details are fixed while the draft is made. Put anything you want different in your list of changes, or write to us."}</p><Link href="/order/status" className="btn btn-primary mt-8">Go to your order</Link></div>
+  return <WithOrder>{(o) => o.status === "PAID" ? <Form key={o.reference} order={o} /> : (
+    <div className="page max-w-3xl py-24"><h1 className="h1">{o.status === "AWAITING_PAYMENT" ? <>This opens <em>after you pay</em></> : <>Your details are <em>with the designer</em></>}</h1><p className="lead mt-5">{o.status === "AWAITING_PAYMENT" ? "Your order is saved. Pay first, then tell us about the wedding." : "They are fixed now, so the draft matches them. Something wrong or missing? Write to us, or put it in your list of changes when the draft arrives."}</p><Link href="/order/status" className="btn btn-primary mt-8">Go to your order</Link></div>
   )}</WithOrder>;
 }
 
@@ -26,33 +29,40 @@ const sections = [["couple", "The couple"], ["families", "The families"], ["func
 
 function Form({ order }: { order: Order }) {
   const router = useRouter();
-  const [brief, setBrief] = useState(order.brief);
+  const typed = useNames();
+  const [brief, setBrief] = useState<Brief>(() => (order.brief.savedAt || order.brief.one || order.brief.two ? order.brief : { ...order.brief, one: typed[0].trim(), two: typed[1].trim() }));
+  const { save, flush, saving, version } = useBriefSaver(order);
   const [groups, setGroups] = useState(() => groupsIn(order.brief.functions));
-  const [saving, setSaving] = useState(false), [tried, setTried] = useState(false), [photoNotes, setPhotoNotes] = useState<string[]>([]);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined), latest = useRef<Brief | null>(null);
-  const flush = useCallback(() => { clearTimeout(timer.current); if (latest.current) { saveBrief(order.reference, latest.current); latest.current = null; } setSaving(false); }, [order.reference]);
-  const change = (part: Partial<Brief>) => { const next = { ...brief, ...part }; setBrief(next); latest.current = next; setSaving(true); clearTimeout(timer.current); timer.current = setTimeout(flush, 700); };
-  useEffect(() => { addEventListener("pagehide", flush); return () => { removeEventListener("pagehide", flush); flush(); }; }, [flush]);
+  const [tried, setTried] = useState(false), [photoNotes, setPhotoNotes] = useState<string[]>([]), [sending, setSending] = useState(""), [photoBusy, setPhotoBusy] = useState(""), [problem, setProblem] = useState("");
+  const change = (part: Partial<Brief>) => { const next = { ...brief, ...part }; setBrief(next); save(next); };
 
   const setFunction = (i: number, part: Partial<WeddingFunction>) => change({ functions: brief.functions.map((f, n) => (n === i ? { ...f, ...part } : f)) });
   const add = (name: string) => change({ functions: [...brief.functions, { id: crypto.randomUUID(), name, date: order.eventDate, time: "", venue: brief.functions.at(-1)?.venue ?? "", address: brief.functions.at(-1)?.address ?? "", guestGroups: [] }] });
-  const addPhotos = (files: FileList | null) => {
+  const addPhotos = async (files: FileList | null) => {
     const list = [...(files ?? [])], problems = list.map(photoProblem), good = list.filter((_, i) => !problems[i]), room = PHOTO_COUNT - brief.photos.length;
-    setPhotoNotes([...problems.filter((p) => p !== null), ...(good.length > room ? [`You can send up to ${PHOTO_COUNT} photos. We kept the first ${PHOTO_COUNT}.`] : [])]);
-    if (good.length) change({ photos: [...brief.photos, ...good.slice(0, room).map((f) => ({ name: f.name, size: f.size }))] });
+    const notes = [...problems.filter((p) => p !== null), ...(good.length > room ? [`You can send up to ${PHOTO_COUNT} photos. We kept the first ${PHOTO_COUNT}.`] : [])]; setPhotoNotes(notes);
+    for (const file of good.slice(0, room)) {
+      setPhotoBusy(file.name);
+      try { const photo = await addPhoto(file); setBrief((b) => ({ ...b, photos: [...b.photos, photo] })); } catch (e) { notes.push(`${file.name}: ${problemText(e)}`); setPhotoNotes([...notes]); }
+    }
+    setPhotoBusy("");
   };
+  const dropPhoto = async (id: string) => { try { await removePhoto(id); setBrief((b) => ({ ...b, photos: b.photos.filter((p) => p.id !== id) })); } catch (e) { setPhotoNotes([problemText(e)]); } };
   const website = productBySlug(order.productSlug)!.kind === "website", emptyGroup = groups.find((g) => !sees(brief.functions, g).length);
-  const done = { ...briefDone(brief), guests: groups.length > 0 && !emptyGroup }, ready = done.couple && done.functions && !emptyGroup, sentBefore = order.status === "BRIEF_RECEIVED";
-  const send = () => {
-    setTried(true); flush();
+  const done = { ...briefDone(brief), guests: groups.length > 0 && !emptyGroup }, ready = done.couple && done.functions && !emptyGroup;
+  const send = async () => {
+    setTried(true); setProblem("");
     if (!ready) { document.getElementById(!done.couple ? "couple" : !done.functions ? "functions" : "guests")?.scrollIntoView(); return; }
-    if (!sentBefore) submitBrief(order.reference);
-    router.push("/order/status");
+    setSending("saving"); if (!order.brief.savedAt) save(brief);
+    try {
+      if (!(await flush())) { setProblem("Your latest answers are not saved yet, so nothing was sent. Check your connection and press the button again."); return; }
+      await submitBrief(version.current); router.push("/order/status");
+    } catch (e) { setProblem(problemText(e)); } finally { setSending(""); }
   };
   const need = (value: string, text: string) => (tried && !value.trim() ? text : undefined);
   const design = designBySlug(order.designSlug)!, product = productBySlug(order.productSlug)!;
-  const couple: [string, string] = brief.first === "one" ? [brief.one, brief.two] : [brief.two, brief.one];
-  const saved = saving ? "Saving" : order.brief.savedAt ? `Saved at ${clock(order.brief.savedAt)}` : "Saves by itself";
+  const couple = coupleOf(brief);
+  const saved = saving.state === "saving" ? "Saving" : saving.state === "failed" ? `Not saved. ${saving.problem}` : saving.at ? `Saved at ${clock(saving.at)}` : "Saves by itself";
 
   return (
     <div className="page grid gap-12 pb-24 pt-10 lg:grid-cols-[15rem_1fr_19rem] lg:gap-14 lg:pt-16">
@@ -62,7 +72,7 @@ function Form({ order }: { order: Order }) {
       <div className="min-w-0">
         <h1 className="h1">Tell us about <em>the wedding</em></h1>
         <p className="lead mt-4 max-w-xl">Write in any language. Leave a part empty if you do not know it yet, and come back later from the link in your email.</p>
-        <p role="status" className="sticky top-0 z-10 -mx-1 mt-4 bg-ivory px-1 py-2 text-small font-medium text-ink-soft">{saved}</p>
+        <p role="status" className={`sticky top-0 z-10 -mx-1 mt-4 bg-ivory px-1 py-2 text-small font-medium ${saving.state === "failed" ? "text-error" : "text-ink-soft"}`}>{saved}</p>
 
         <Part id="couple" title="The couple" text="Spelt the way it should be on the invitation.">
           <div className="grid gap-5 sm:grid-cols-2">
@@ -117,20 +127,20 @@ function Form({ order }: { order: Order }) {
           <TextField label="Song or mood" value={brief.music} maxLength={300} onChange={(e) => change({ music: e.target.value })} hint="For a well-known song you need the right to use it. We will tell you if that is a problem." />
         </Part>
         <Part id="photos" title="Photos" text={`Up to ${PHOTO_COUNT} photos, 15 MB each. Clear faces and good light work best.`}>
-          <label className="flex min-h-32 flex-col items-center justify-center border border-dashed border-field bg-white px-6 py-6 text-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-wine"><span className="link font-medium">Choose photos</span><span className="hint">JPG, PNG or HEIC</span><input type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif" className="sr-only" onChange={(e) => { addPhotos(e.target.files); e.target.value = ""; }} /></label>
+          <label className="flex min-h-32 flex-col items-center justify-center border border-dashed border-field bg-white px-6 py-6 text-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-wine"><span className="link font-medium">Choose photos</span><span className="hint">JPG, PNG or WebP</span><input type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={!!photoBusy} onChange={(e) => { const files = e.target.files; void addPhotos(files); }} onClick={(e) => { e.currentTarget.value = ""; }} /></label>
           <div role="alert">{photoNotes.map((n) => <p key={n} className="problem">{n}</p>)}</div>
-          {brief.photos.length > 0 && <ul className="mt-4 divide-y divide-line border-y border-line">{brief.photos.map((p, i) => <li key={`${p.name}-${i}`} className="flex items-center justify-between gap-4 text-small"><span className="min-w-0 truncate py-3">{p.name}, {Math.max(1, Math.round(p.size / 1024 / 102.4) / 10)} MB</span><button type="button" className="link min-h-11" aria-label={`Remove ${p.name}`} onClick={() => change({ photos: brief.photos.filter((_, n) => n !== i) })}>Remove</button></li>)}</ul>}
-          <p className="hint">In this preview only the file name is kept. The photo stays on your device.</p>
+          {brief.photos.length > 0 && <ul className="mt-4 divide-y divide-line border-y border-line">{brief.photos.map((p) => <li key={p.id} className="flex items-center justify-between gap-4 text-small"><span className="min-w-0 truncate py-3">{p.name}, {Math.max(1, Math.round(p.bytes / 1024 / 102.4) / 10)} MB</span><button type="button" className="link min-h-11" aria-label={`Remove ${p.name}`} onClick={() => void dropPhoto(p.id)}>Remove</button></li>)}</ul>}
+          <p role="status" className="hint">{photoBusy ? `Sending ${photoBusy}` : ""}</p>
         </Part>
         <Part id="wishes" title="Anything else" text="Family customs, a line you love, a colour to avoid.">
           <TextArea label="Your wishes" value={brief.wishes} maxLength={2000} onChange={(e) => change({ wishes: e.target.value })} />
         </Part>
 
         <div className="mt-14 bg-blush p-6 sm:p-9">
-          <h2 className="h2">{sentBefore ? "Finished changing things?" : "Ready to send?"}</h2>
-          <p className="mt-3">{sentBefore ? "Your designer has not started, so your changes are used as they are saved." : `If you send this today, your first draft is ready by ${longDate(addWorkingDays(isoDay(new Date()), order.draftWorkingDays))}. You can still change things until your designer starts.`}</p>
-          <div role="alert">{tried && !ready && <p className="problem">{!done.couple ? "We need both names of the couple." : !brief.functions.length ? "Add at least one function." : !done.functions ? "One of the functions is missing its name, date, time or venue." : `The group ${emptyGroup} has no functions yet.`}</p>}</div>
-          <button type="button" className="btn btn-primary mt-6" onClick={send}>{sentBefore ? "Go to your order" : "Send to the designer"}</button>
+          <h2 className="h2">Ready to send?</h2>
+          <p className="mt-3">If you send this today, your first draft is ready by {longDate(addWorkingDays(isoDay(new Date()), order.draftWorkingDays))}. After you send it, the details are fixed so the designer can start.</p>
+          <div role="alert">{tried && !ready && <p className="problem">{!done.couple ? "We need both names of the couple." : !brief.functions.length ? "Add at least one function." : !done.functions ? "One of the functions is missing its name, date, time or venue." : `The group ${emptyGroup} has no functions yet.`}</p>}{problem && <p className="problem">{problem}</p>}</div>
+          <button type="button" className="btn btn-primary mt-6" disabled={!!sending || !!photoBusy} onClick={() => void send()}>{sending ? "Sending" : "Send to the designer"}</button>
         </div>
       </div>
       <aside aria-label="Your design" className="hidden lg:sticky lg:top-10 lg:block lg:self-start"><OrderScene order={order} scene={product.scene} design={design} couple={couple} alt={`${design.name} with your names`} sizes="19rem" /><p className="mt-3 text-small text-ink-soft">{design.name}. A picture to give you an idea. Your draft is made by hand.</p></aside>

@@ -12,4 +12,6 @@ export const site = {
   email: TO_CONFIRM,
   /** While false, a thin notice on every page says that prices and terms are placeholders. */
   termsConfirmed: false,
+  /** Stored with every order: which privacy notice and terms the customer agreed to. Change it whenever they change. */
+  noticeVersion: "2026-12-draft",
 } as const;

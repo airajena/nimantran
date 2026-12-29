@@ -6,16 +6,29 @@ import { Scene } from "@/components/scene";
 import { ShareLink } from "@/components/share-link";
 import { designBySlug } from "@/content/designs";
 import { ClearNames, NameFields } from "@/features/designs/name-fields";
-import { deleteShortlist, shareShortlist, togglePick, useNames, usePicks, useReady, useShortlist } from "@/lib/api";
+import { setShared, togglePick, useNames, usePicks, useReady, useShared } from "@/lib/api";
+import { problemText, useLoad } from "@/lib/api/http";
+import { deleteShortlist, loadShortlist, shareShortlist } from "@/lib/api/shortlists";
 import type { Shortlist } from "@/lib/api/types";
 import { longDate } from "@/lib/dates";
 import { ShortlistPeek } from "../home/shortlist-peek";
 
 export function ShortlistPage() {
-  const ready = useReady(), picks = usePicks(), shared = useShortlist();
+  const ready = useReady(), picks = usePicks(), shared = useShared();
   if (!ready) return <div className="page min-h-[70vh] py-16" aria-busy="true"><h1 className="h1">Your family shortlist</h1></div>;
-  if (shared) return <Shared list={shared} />;
+  if (shared) return <SharedList />;
   return picks.length ? <Choosing picks={picks} /> : <Empty />;
+}
+
+const REFRESH = 20_000;
+/** Asks again while the page is in view, so new choices appear by themselves. */
+function SharedList() {
+  const { data, error, reload } = useLoad(loadShortlist, REFRESH);
+  if (data) return <Shared list={data} />;
+  return (
+    <div className="page min-h-[70vh] py-16" aria-busy={!error}><h1 className="h1">Your family shortlist</h1>
+      {error && <><p role="alert" className="lead mt-5 max-w-lg">{error.message}</p><button type="button" className="btn btn-primary mt-8" onClick={() => (error.status === 404 ? setShared(false) : void reload())}>{error.status === 404 ? "Go to your shortlist" : "Try again"}</button></>}</div>
+  );
 }
 
 function Empty() {
@@ -34,8 +47,12 @@ function Empty() {
 
 function Choosing({ picks }: { picks: string[] }) {
   const names = useNames();
-  const [problem, setProblem] = useState("");
-  const ask = () => { if (!names.some((n) => n.trim())) { setProblem("Type at least one name, so the family knows whose wedding this is."); return; } shareShortlist(names); window.scrollTo(0, 0); };
+  const [problem, setProblem] = useState(""), [busy, setBusy] = useState(false);
+  const missing = !names.every((n) => n.trim());
+  const ask = async () => {
+    if (missing) { setProblem("Type both names, so the family knows whose wedding this is."); return; }
+    setBusy(true); setProblem(""); try { await shareShortlist([names[0].trim(), names[1].trim()], picks); setShared(true); window.scrollTo(0, 0); } catch (e) { setProblem(problemText(e)); setBusy(false); }
+  };
   return (
     <div className="page grid gap-14 py-14 lg:grid-cols-[1.7fr_1fr] lg:gap-16 lg:py-20">
       <div>
@@ -54,8 +71,8 @@ function Choosing({ picks }: { picks: string[] }) {
         <div className="bg-blush p-6 sm:p-8">
           <h2 className="h2">Whose wedding is it?</h2>
           <div className="mt-5"><NameFields stacked /></div><ClearNames />
-          <button type="button" className="btn btn-primary mt-5 w-full" onClick={ask}>Ask the family</button>
-          <p role="alert" className="problem">{names.some((n) => n.trim()) ? "" : problem}</p>
+          <button type="button" className="btn btn-primary mt-5 w-full" disabled={busy} onClick={() => void ask()}>Ask the family</button>
+          <p role="alert" className="problem">{problem}</p>
           <p className="mt-3 text-small">Anyone with this link can see your names and shortlist. You can delete it at any time, and it ends by itself after 30 days.</p>
         </div>
       </aside>
@@ -64,7 +81,8 @@ function Choosing({ picks }: { picks: string[] }) {
 }
 
 function Shared({ list }: { list: Shortlist }) {
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState(false), [problem, setProblem] = useState("");
+  const drop = async () => { try { await deleteShortlist(); setShared(false); } catch (e) { setProblem(problemText(e)); } };
   const count = (slug: string) => list.choices.filter((c) => c.design === slug);
   const best = Math.max(...list.designs.map((d) => count(d).length));
   const ordered = [...list.designs].sort((a, b) => count(b).length - count(a).length);
@@ -91,7 +109,7 @@ function Shared({ list }: { list: Shortlist }) {
             <Link href={`/designs/${slug}`} className={leads ? "btn btn-primary mt-4 w-full" : "link inline-flex min-h-11 items-center text-small font-medium"}>{leads ? `Go to ${d.name}` : "See this design"}</Link>
           </li>); })}
       </ul>
-      <Modal open={asking} onClose={() => setAsking(false)} title="Delete this link?" back="Keep it" actions={<button type="button" className="btn btn-primary" onClick={() => { deleteShortlist(); setAsking(false); }}>Delete the link</button>}><p>The link stops working for everyone, and the choices are deleted with it. Your designs stay in your shortlist.</p></Modal>
+      <Modal open={asking} onClose={() => setAsking(false)} title="Delete this link?" back="Keep it" actions={<button type="button" className="btn btn-primary" onClick={() => void drop()}>Delete the link</button>}><p>The link stops working for everyone, and the choices are deleted with it. Your designs stay in your shortlist.</p><p role="alert" className="problem">{problem}</p></Modal>
     </div>
   );
 }

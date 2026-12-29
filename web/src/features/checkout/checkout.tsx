@@ -2,18 +2,20 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { TextField } from "@/components/field";
-import { Modal } from "@/components/modal";
 import { Scene, useCouple } from "@/components/scene";
 import { designBySlug } from "@/content/designs";
 import { productBySlug } from "@/content/products";
+import { site } from "@/content/site";
+import { usePayment } from "@/features/payment/use-payment";
 import { ColourScene, colourName, knownColour } from "@/features/designs/colours";
 import { DeliveryNote } from "@/features/designs/buy-panel";
 import { useToday } from "@/lib/today";
-import { pay, placeOrder } from "@/lib/api";
+import { ApiError, problemText } from "@/lib/api/http";
+import { placeOrder, type NewOrder } from "@/lib/api/orders";
 import type { Design, Product } from "@/lib/api/types";
 import { cardDate, checkDelivery, isoDay } from "@/lib/dates";
 import { price } from "@/lib/money";
@@ -40,17 +42,27 @@ function Form({ design, colour, product, date }: { design: Design; colour?: stri
   const router = useRouter(), today = useToday();
   const { register, handleSubmit, control, setError, formState: { errors } } = useForm<Details>({ resolver: zodResolver(details), defaultValues: { name: "", email: "", whatsapp: "", eventDate: date }, mode: "onTouched" });
   const eventDate = useWatch({ control, name: "eventDate" });
-  const [paying, setPaying] = useState<string | null>(null);
-  const [failed, setFailed] = useState("");
-  const amount = price(product.pricePaise), couple = useCouple(design);
+  const [placing, setPlacing] = useState(false), [paise, setPaise] = useState(product.pricePaise);
+  const attempt = useRef({ body: "", key: "" });
+  const payment = usePayment(() => router.push("/checkout/done"));
+  const amount = price(paise), couple = useCouple(design), busy = placing || payment.busy;
 
-  const submit = handleSubmit(({ name, email, whatsapp, eventDate }) => {
+  const place = async ({ name, email, whatsapp, eventDate }: Details) => {
+    if (busy) return;
     if (checkDelivery(isoDay(new Date()), eventDate, product.draftWorkingDays).result === "late") { setError("eventDate", { message: "This is too close for us to promise a draft in time. Contact us before you order." }, { shouldFocus: true }); return; }
-    setFailed(""); setPaying(placeOrder({ designSlug: design.slug, colour, productSlug: product.slug, name, email, whatsapp, eventDate }));
-  });
-  const finish = (paid: boolean) => {
-    const order = paying; setPaying(null);
-    if (paid && order) { pay(order); router.push("/checkout/done"); } else setFailed("The payment did not go through, and no money was taken. Your order is saved. Try again, or use another way to pay.");
+    const order: NewOrder = { designSlug: design.slug, colour, productSlug: product.slug, name, email, whatsapp, eventDate, noticeVersion: site.noticeVersion }, body = JSON.stringify(order);
+    if (attempt.current.body !== body) attempt.current = { body, key: crypto.randomUUID() };
+    payment.setProblem(""); setPlacing(true);
+    try {
+      const placed = await placeOrder(order, attempt.current.key);
+      if (placed.pricePaise !== paise) { setPaise(placed.pricePaise); payment.setProblem(`The price has changed to ${price(placed.pricePaise)}. Nothing was paid. Press the button again if you agree.`); return; }
+      await payment.start({ name, email, whatsapp });
+    } catch (e) {
+      const fields = e instanceof ApiError ? e.fields.filter((f) => ["name", "email", "whatsapp", "eventDate"].includes(f.field)) : [];
+      if (e instanceof ApiError && e.code.startsWith("EVENT_")) setError("eventDate", { message: e.message }, { shouldFocus: true });
+      else if (fields.length) fields.forEach((f) => setError(f.field as "name", { message: f.message }, { shouldFocus: true }));
+      else { if (e instanceof ApiError && e.code === "KEY_ALREADY_USED") attempt.current = { body: "", key: "" }; payment.setProblem(problemText(e)); }
+    } finally { setPlacing(false); }
   };
   const rows = [...(design.colours ? [["Colour", colourName(design, colour)!]] : []), ["First draft", `${product.draftWorkingDays} working days after you send the details`], ["Changes", `${product.changeRounds} rounds included`], ["Tax", "Included"]];
   const summary = (
@@ -66,7 +78,7 @@ function Form({ design, colour, product, date }: { design: Design; colour?: stri
       <div>
         <h1 className="h1">Your <em>order</em></h1>
         <details className="mt-6 border border-line bg-white lg:hidden"><summary className="flex min-h-14 items-center justify-between gap-4 px-5"><span><span className="font-medium">{design.name}</span>, {product.short.toLowerCase()}. See the summary</span><span className="font-medium">{amount}</span></summary>{summary}</details>
-        <form noValidate onSubmit={submit} className="mt-8 max-w-xl">
+        <form noValidate onSubmit={(e) => void handleSubmit(place)(e)} className="mt-8 max-w-xl">
           <div className="grid gap-6">
             <TextField label="Your name" autoComplete="name" error={errors.name?.message} {...register("name")} />
             <TextField label="Email" type="email" inputMode="email" autoComplete="email" hint="The link to your order goes here." error={errors.email?.message} {...register("email")} />
@@ -77,16 +89,13 @@ function Form({ design, colour, product, date }: { design: Design; colour?: stri
               {errors.agreed && <p id="agreed-note" className="problem">{errors.agreed.message}</p>}
             </div>
           </div>
-          <div role="alert">{failed && <p className="mt-7 border-l-4 border-error bg-white px-5 py-4">{failed}</p>}</div>
-          <button type="submit" className="btn btn-primary mt-8 w-full">Pay {amount}</button>
+          <div role="alert">{payment.problem && <p className="mt-7 border-l-4 border-error bg-white px-5 py-4">{payment.problem}</p>}</div>
+          <button type="submit" className="btn btn-primary mt-8 w-full" disabled={busy}>{payment.confirming ? "Checking your payment" : `Pay ${amount}`}</button>
           <p className="mt-3 text-center text-small text-ink-soft">You tell us about the wedding after you pay. Full refund before the first draft.</p>
         </form>
       </div>
       <aside aria-label="Order summary" className="hidden border border-line bg-white lg:sticky lg:top-10 lg:block lg:self-start">{summary}</aside>
-      <Modal open={!!paying} onClose={() => finish(false)} title="Test payment" back="Close without paying" actions={<button type="button" className="btn btn-primary" onClick={() => finish(true)}>Pay {amount} (test)</button>}>
-        <p>No money moves here. Razorpay’s own window opens at this point once it is connected.</p>
-        <p className="mt-4"><button type="button" className="link min-h-11" onClick={() => finish(false)}>Try a payment that fails</button></p>
-      </Modal>
+      {payment.view}
     </div>
   );
 }
