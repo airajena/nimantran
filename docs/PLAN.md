@@ -1,6 +1,20 @@
 # Nimantran: build plan
 
-**Status, 29 December 2026:** at the owner's request the whole interface was built first, against a mock in the browser (`web/src/lib/api/`). The backend has not been started. See the [README](../README.md) for what runs today.
+**Status, 29 December 2026:** the interface was built first, against a mock in the browser (`web/src/lib/api/`). The version 1 API now exists in `api/` and is tested on its own. Connecting the two is the next step. See the [README](../README.md) and [api/README.md](../api/README.md) for what runs today.
+
+## Version 1, as the owner decided on 29 December 2026
+
+Where this differs from the plan below, this section is right.
+
+- **The customer pays in full** through Razorpay. There is one `payment_request` for each order and no instalments.
+- **The team makes everything by hand** from its own templates. The program takes the order and the details, keeps them safe and tells the team by email. Making and sending invitations without a person is version 2. The site must not promise ten minutes before that exists.
+- **Each guest group gets its own link.** Every function in the brief has `guestGroups`. The finished links are entered in Studio, one for each group. The invitations themselves live elsewhere.
+- **Two calls to pay:** `POST /api/orders`, then `POST /api/my-order/payment`, so a failed payment can be tried again on the same order.
+- **Prices and designs** change in `R__catalog_entries.sql`, not in Studio. A design can have named colours, at the same price.
+- **Photos** are kept in a private folder behind `FileStore`. S3 can take its place. JPEG, PNG and WebP only: no HEIC yet.
+- **New:** enquiries, for questions and custom work.
+- **Not built yet:** a holiday list, catalogue editing in Studio, an email link to manage a shortlist from another device, export and erasure of one customer on request, staff recovery codes (an account is reset from the command line instead), Caddy, backups and monitoring.
+- **The exact API** is in [api/openapi.json](../api/openapi.json). A test fails when that file is out of date.
 
 Written in phase 0, 29 December 2026, from `invitesin3d-build-prompt.md`, which stays the source of truth. This file records how we will meet it, where it needs a decision, and where we suggest a change.
 
@@ -8,7 +22,14 @@ Related: [threat-model.md](threat-model.md), [design.md](design.md), [images.md]
 
 ## 1. Questions for the owner
 
-Only these change what gets built. Everything else is in section 3 as an assumption.
+**Answered on 29 December 2026:**
+
+- Question 1: customers pay in full, through Razorpay.
+- Question 3: each guest group gets its own link. The lighter version for older phones is still open.
+- Question 4: the team makes every website, video and PDF from its own templates. **Version 1** only takes the order and the details, keeps them safely and tells the team. **Version 2** makes and sends everything without a person, in about ten minutes, by email and WhatsApp. The site must not promise that speed before version 2 exists.
+- Question 5: there are no real designs yet. The shop shows a few samples, marked as samples.
+
+Question 2 is still open. The questions as they were asked:
 
 1. **Full payment or 50% first?** It changes checkout, the order page, reminders and when delivery is blocked. The schema supports both. *Suggested: full payment for cards, signs and video; full or 50% for the 3D website.*
 2. **Do the shown prices include GST, and is the business GST-registered?** It changes the price model, the invoice and the "total including tax" line. *Suggested: show GST-inclusive prices everywhere, so the price never grows at checkout.*

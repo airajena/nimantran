@@ -1,6 +1,22 @@
 # Threat model
 
-Written before any code. The checklist is OWASP ASVS Level 2. This document describes intended defences. None is built or tested yet, and we will never claim that the system has no vulnerabilities. Each phase report states what was checked, how, and what was not.
+Written before any code. The checklist is OWASP ASVS Level 2. We will never claim that the system has no vulnerabilities. Each phase report states what was checked, how, and what was not.
+
+## What exists, 29 December 2026
+
+Built in `api/`, with an automatic test on a real database: rows 1 to 6, 8 to 13, 15 (expiry and deletion), 16, 17, 21, and 28 (the app's user cannot change the schema). Row 14 is tested for the names; the generic preview belongs to the website.
+
+Built with a difference:
+
+- **7, refunds:** also need a fresh code from the owner's authenticator app each time. This replaces signing in again (row 19).
+- **16, uploads:** the file is checked in a temporary place, and only a newly written JPEG is ever stored. Memory is limited by a 50 megapixel limit and by opening one photo at a time. There is no time limit yet.
+- **17, downloads:** the API itself hands out the photo after checking the order. There are no temporary links to share.
+- **18, staff sign-in:** the wait after wrong tries can be used to lock someone else out for up to an hour.
+- **23, map links:** kept as plain text. The website must not turn one into a link unless it starts with https and leads to a known map.
+- **24, forwarded address:** accepted only from the addresses in `TRUSTED_PROXIES`. Not tested behind the real proxy.
+- **25, logs:** one test looks for an address after a failed email. The whole log has not been searched.
+
+Not built: the content security policy of the website (20), the separate hostname (22), backups (26). The scans in CI (27) exist but no planted secret was tried. Nobody from outside has reviewed any of this.
 
 ## Assets, most harmful to lose first
 
